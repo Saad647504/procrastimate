@@ -51,7 +51,7 @@ export function paint() {
   $('#mini').hidden = !s || view.at === 'session';
   $('#quick').hidden = !!s;
   $('#go').textContent = s ? 'Back to your session' : 'Lock in';
-  $('#h').textContent = view.done ? 'That’s how it’s done.' : 'What are you avoiding?';
+  $('#h').textContent = view.done ? 'That’s how it’s done.' : 'What are you\u00a0avoiding?';
   figures();
   shownTime = '';
   tick();

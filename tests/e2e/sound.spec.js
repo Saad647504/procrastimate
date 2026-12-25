@@ -42,3 +42,22 @@ test('rain, focus music and a performance are played', async ({ device }) => {
   await p.click('#snd [data-s=focus]');
   await heard(p, 97.5, 98.5);
 });
+
+test('the title breaks in the same place in every browser', async ({ device }) => {
+  const p = await (await device()).page();
+  await guest(p);
+  const lines = await p.evaluate(async () => {
+    await document.fonts.ready;
+    const text = document.querySelector('#h').firstChild;
+    const top = (word) => {
+      const range = document.createRange();
+      range.setStart(text, text.data.indexOf(word));
+      range.setEnd(text, text.data.indexOf(word) + 1);
+      return range.getBoundingClientRect().top;
+    };
+    return { are: top('are') - top('What'), you: top('you') - top('What'), avoiding: top('avoiding') - top('you') };
+  });
+  expect(Math.abs(lines.are)).toBeLessThan(5);
+  expect(lines.you).toBeGreaterThan(20);
+  expect(Math.abs(lines.avoiding)).toBeLessThan(5);
+});
