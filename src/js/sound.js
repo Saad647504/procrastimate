@@ -36,7 +36,7 @@ function wake() {
     an.connect(out);
     FX.forEach((n) => load(`assets/sfx/${n}.mp3`).catch(() => {}));
   }
-  if (ctx.state === 'suspended') ctx.resume();
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {}); // fails when the page is being left
 }
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, wake, true);
 const load = (u) =>
