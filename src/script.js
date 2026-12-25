@@ -356,8 +356,6 @@ function updateWeeklyProgress() {
   const chatMessages = document.getElementById('chat-messages');
   const chatInput = document.getElementById('chat-input');
   const sendChatBtn = document.getElementById('send-chat');
-  const ELEVEN_LABS_KEY = "sk_1c3bb831dda4396890b0895e75ed539a365447c3745b9c09"; 
-  const VOICE_ID = "kqVT88a5QfII1HNAEPTJ"; 
   
   // Mobile audio context fix
 let mobileAudioUnlocked = false;
@@ -1812,7 +1810,6 @@ function formatFocusTime(minutes) {
     });
   });
 
-  const quoteVoiceLimit = {};
   // quote functions
   function showRandomQuote() {
     if (!currentQuotes.length) return;
@@ -1851,119 +1848,29 @@ function formatFocusTime(minutes) {
     updateStatsUI();
   }
 
-// Track API usage
-let elevenLabsUsage = {
-  charactersUsed: 0,
-  monthlyLimit: 10000
-};
-
-async function speakQuoteWithTyping(text, speaker) {
-  if (typeof quoteMuted !== 'undefined' && quoteMuted) return null;
-  
-  if (elevenLabsUsage.charactersUsed >= elevenLabsUsage.monthlyLimit) {
-    console.log('Monthly voice limit reached');
-    return null;
-  }
-  
-  try {
-    if (window.currentAudio) {
-      window.currentAudio.pause();
-      window.currentAudio = null;
-    }
-    
-    const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}/stream`, {
-      method: 'POST',
-      headers: {
-        'Accept': 'audio/mpeg',
-        'Content-Type': 'application/json',
-        'xi-api-key': ELEVEN_LABS_KEY
-      },
-      body: JSON.stringify({
-        text: text.replace(/"/g, '').substring(0, 300),
-        model_id: "eleven_monolingual_v1",
-        voice_settings: {
-          stability: 0.35,
-          similarity_boost: 0.75,
-          style: 0.25,
-          use_speaker_boost: true
-        }
-      })
-    });
-
-    if (!response.ok) return null;
-
-    const audioBlob = await response.blob();
-    const audioUrl = URL.createObjectURL(audioBlob);
-    const audio = new Audio(audioUrl);
-    audio.volume = 0.85;
-    window.currentAudio = audio;
-    
-    elevenLabsUsage.charactersUsed += text.length;
-    localStorage.setItem('elevenLabsUsage', JSON.stringify(elevenLabsUsage));
-    
-    audio.addEventListener('ended', () => {
-      URL.revokeObjectURL(audioUrl);
-      window.currentAudio = null;
-    });
-    
-    return audio; 
-    
-  } catch (error) {
-    console.log('ElevenLabs error:', error);
-    return null;
-  }
-}
-
-// Load saved usage on start
-const savedUsage = localStorage.getItem('elevenLabsUsage');
-if (savedUsage) {
-  elevenLabsUsage = JSON.parse(savedUsage);
-}
-
-const lastReset = localStorage.getItem('elevenLabsReset');
-const now = new Date();
-if (!lastReset || new Date(lastReset).getMonth() !== now.getMonth()) {
-  elevenLabsUsage.charactersUsed = 0;
-  localStorage.setItem('elevenLabsUsage', JSON.stringify(elevenLabsUsage));
-  localStorage.setItem('elevenLabsReset', now.toISOString());
-}
-
-  window.speechSynthesis.onvoiceschanged = () => {
-    window.speechSynthesis.getVoices();
-  };
-
-  async function typeText(text, element, callback) {
+  function typeText(text, element, callback) {
     if (!element) return;
-    let audio = null;
-  
-    if (text.startsWith('"') && currentSpeaker) {
-      audio = await speakQuoteWithTyping(text.replace(/"/g, ''), currentSpeaker);
-    }
-  
-  let i = 0;
-  element.textContent = '';
-  
-  function addChar() {
-    if (i < text.length) {
-      element.textContent = text.slice(0, i + 1) + '|';
-      i++;
-      
-      if (i === 1 && audio) {
-        audio.play().catch(err => console.log('Audio play failed:', err));
+
+    let i = 0;
+    element.textContent = '';
+
+    function addChar() {
+      if (i < text.length) {
+        element.textContent = text.slice(0, i + 1) + '|';
+        i++;
+
+        let speed = 50;
+        if (text[i - 1] === ' ') speed = 30;
+        if (text[i - 1] === '.' || text[i - 1] === '!') speed = 200;
+
+        typingTimeout = setTimeout(addChar, speed);
+      } else {
+        element.textContent = text;
+        if (callback) callback();
       }
-      
-      let speed = 50;
-      if (text[i - 1] === ' ') speed = 30;
-      if (text[i - 1] === '.' || text[i - 1] === '!') speed = 200;
-      
-      typingTimeout = setTimeout(addChar, speed);
-    } else {
-      element.textContent = text;
-      if (callback) callback();
     }
+    addChar();
   }
-  addChar();
-}
 
   function getSpeakerTheme(speaker) {
     const themes = {
@@ -2143,21 +2050,6 @@ if (!lastReset || new Date(lastReset).getMonth() !== now.getMonth()) {
         updateStatsUI();
         renderSavedQuotes();
         showResponse('Quote saved to your collection', 'success');
-      }
-    });
-  }
-
-  const muteQuoteBtn = document.getElementById('mute-quote');
-  let quoteMuted = false;
-
-  if (muteQuoteBtn) {
-    muteQuoteBtn.addEventListener('click', () => {
-      quoteMuted = !quoteMuted;
-      if (quoteMuted) {
-        window.speechSynthesis.cancel();
-        muteQuoteBtn.classList.add('opacity-50');
-      } else {
-        muteQuoteBtn.classList.remove('opacity-50');
       }
     });
   }
@@ -2638,7 +2530,6 @@ if (!lastReset || new Date(lastReset).getMonth() !== now.getMonth()) {
     }
   }
 
-  // huggingface api token
   const worker_url = "https://procrastimate-ai.saabachaoui.workers.dev";
   
   if ('serviceWorker' in navigator) {
