@@ -86,9 +86,12 @@ for (const edit of EDITS)
     expect(seen.together).toBe(true);
     expect(seen.layouts, 'the last words stand still').toBe(1);
     await expect(start(p)).toBeFocused();
-    await p.waitForTimeout(600);
-    const go = await box(p, '#e-go');
-    for (const side of ['x', 'y', 'width', 'height']) expect(Math.abs(go[side] - play[side])).toBeLessThan(1);
+    // Start slides to where Play was
+    const away = async () => {
+      const go = await box(p, '#e-go');
+      return Math.max(...['x', 'y', 'width', 'height'].map((side) => Math.abs(go[side] - play[side])));
+    };
+    await expect.poll(away).toBeLessThan(1);
   });
 
 test('Enter and Space do nothing during the edit, and your own words become the task', async ({ device }) => {

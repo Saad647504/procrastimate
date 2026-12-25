@@ -275,7 +275,7 @@ export async function writeDocument(uid, content) {
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' },
     body: JSON.stringify({ fields: toFields(content) }),
   });
-  expect(answer.status).toBe(200);
+  expect(answer.status, await answer.text()).toBe(200);
 }
 export async function readDocument(uid) {
   const answer = await fetch(`${DOCUMENTS}users/${uid}`, { headers: { Authorization: 'Bearer owner' } });

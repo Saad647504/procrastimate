@@ -47,7 +47,7 @@ export default defineConfig({
   // Firebase's own emulator, with a made-up project. The real one is never contacted.
   webServer: {
     command: 'firebase emulators:start --project demo-procrastimate --only auth,firestore',
-    url: 'http://127.0.0.1:9099',
+    wait: { stdout: /All emulators ready/ }, // its accounts answer before its database does
     // Without time to stop, the emulator leaves its database running.
     gracefulShutdown: { signal: 'SIGINT', timeout: 15_000 },
     reuseExistingServer: false,
