@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', function() {
         setTimeout(() => mainApp.classList.add('opacity-100'), 10);
         
         setTimeout(() => {
-          showResponse('Welcome to ProcrastiMate! Time to destroy procrastination.', 'welcome');
+          showResponse('Let’s get to work.', 'welcome');
         }, 500);
       }, 500);
     }
@@ -89,7 +89,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     if (nextBtn) {
       if (currentSlide === totalSlides - 1) {
-        nextBtn.textContent = 'START JOURNEY';
+        nextBtn.textContent = 'Start focusing';
         nextBtn.classList.add('pulse-ring');
       } else {
         nextBtn.textContent = 'NEXT';
@@ -398,7 +398,7 @@ function unlockMobileAudio() {
         showMainApp();
       } catch (error) {
         alert(error.message);
-        loginBtn.textContent = 'UNLOCK BEAST MODE';
+        loginBtn.textContent = 'Sign in';
         loginBtn.disabled = false;
       }
     });
@@ -441,7 +441,7 @@ function unlockMobileAudio() {
         showMainApp();
       } catch (error) {
         alert(error.message);
-        signupBtn.textContent = 'START MY JOURNEY';
+        signupBtn.textContent = 'Create account';
         signupBtn.disabled = false;
       }
     });
@@ -565,17 +565,16 @@ function unlockMobileAudio() {
             mainApp.classList.remove('hidden');
             mainApp.classList.add('show');
           }
-          const userName = currentUser?.displayName || 'Warrior';
           
           // Different message for new vs returning users
           if (isNewUser) {
             setTimeout(() => {
-              showResponse(`Welcome ${userName}! Let's destroy procrastination together.`, 'welcome');
+              showResponse('Let’s get to work.', 'welcome');
               localStorage.setItem('returningUser', 'true');
             }, 500);
           } else {
             setTimeout(() => {
-              showResponse(`Welcome back, ${userName}. Time to destroy procrastination.`, 'welcome');
+              showResponse('Welcome back.', 'welcome');
             }, 500);
           }
         }
@@ -589,17 +588,16 @@ function unlockMobileAudio() {
           mainApp.classList.remove('hidden');
           mainApp.classList.add('show');
         }
-        const userName = currentUser?.displayName || 'Warrior';
         
         // Different message for new vs returning users
         if (isNewUser) {
           setTimeout(() => {
-            showResponse(`Welcome ${userName}! Let's destroy procrastination together.`, 'welcome');
+            showResponse('Let’s get to work.', 'welcome');
             localStorage.setItem('returningUser', 'true');
           }, 500);
         } else {
           setTimeout(() => {
-            showResponse(`Welcome back, ${userName}. Time to destroy procrastination.`, 'welcome');
+            showResponse('Welcome back.', 'welcome');
           }, 500);
         }
       }
@@ -652,11 +650,6 @@ function cleanupOldData() {
         weeklyGoals: [],
         savedQuotesList: [],
         completedGoals: 0,
-        powerUps: {
-          beastMode: { unlocked: false, active: false },
-          timeWarp: { unlocked: false, uses: 0 },
-          motivationalSurge: { unlocked: false, uses: 0 }
-        },
         initialized: true
       };
       saveStats();
@@ -692,11 +685,6 @@ function cleanupOldData() {
           weeklyGoals: [],
           savedQuotesList: [],
           completedGoals: 0,
-          powerUps: {
-            beastMode: { unlocked: false, active: false },
-            timeWarp: { unlocked: false, uses: 0 },
-            motivationalSurge: { unlocked: false, uses: 0 }
-          },
           initialized: true
         };
         saveStats();
@@ -712,13 +700,6 @@ function cleanupOldData() {
         };
       }
       if (!stats.currentWeeklyGoal) stats.currentWeeklyGoal = null;
-      if (!stats.powerUps) {
-        stats.powerUps = {
-          beastMode: { unlocked: false, active: false },
-          timeWarp: { unlocked: false, uses: 0 },
-          motivationalSurge: { unlocked: false, uses: 0 }
-        };
-      }
       if (!stats.savedQuotesList) stats.savedQuotesList = [];
     } else {
       // BRAND NEW USER - EVERYTHING AT ZERO
@@ -744,11 +725,6 @@ function cleanupOldData() {
         weeklyGoals: [],
         savedQuotesList: [],
         completedGoals: 0,
-        powerUps: {
-          beastMode: { unlocked: false, active: false },
-          timeWarp: { unlocked: false, uses: 0 },
-          motivationalSurge: { unlocked: false, uses: 0 }
-        },
         initialized: true
       };
       saveStats();
@@ -786,12 +762,7 @@ function cleanupOldData() {
         currentWeeklyGoal: null,
         weeklyGoals: [],
         savedQuotesList: [],
-        completedGoals: 0,
-        powerUps: {
-          beastMode: { unlocked: false, active: false },
-          timeWarp: { unlocked: false, uses: 0 },
-          motivationalSurge: { unlocked: false, uses: 0 }
-        }
+        completedGoals: 0
       };
       
       // Save clean stats
@@ -951,14 +922,11 @@ function cleanupOldData() {
   const SPEAKER_COLOR = '#ef4444';
 
   const toughLoveMessages = [
-    "STOP MAKING EXCUSES. YOUR FUTURE SELF IS COUNTING ON YOU RIGHT NOW.",
-    "WHILE YOU'RE SCROLLING, SOMEONE ELSE IS GRINDING. DON'T BE LEFT BEHIND.",
-    "THAT TASK ISN'T GOING TO MAGICALLY COMPLETE ITSELF. GET MOVING.",
-    "YOU'VE BEEN 'GOING TO START TOMORROW' FOR HOW LONG NOW? TODAY IS TOMORROW.",
-    "COMFORT ZONE IS A BEAUTIFUL PLACE, BUT NOTHING GROWS THERE. MOVE.",
-    "YOUR DREAMS DON'T HAVE AN EXPIRATION DATE, BUT YOUR MOTIVATION MIGHT.",
-    "THE ONLY WAY TO EAT AN ELEPHANT IS ONE BITE AT A TIME. TAKE THE FIRST BITE.",
-    "STOP WAITING FOR THE PERFECT MOMENT. THE PERFECT MOMENT IS NOW."
+    'That task isn’t going to finish itself.',
+    'You’ve been starting tomorrow for a while now. Today is tomorrow.',
+    'Nothing grows in your comfort zone. Move.',
+    'One bite at a time. Take the first one.',
+    'Stop waiting for the perfect moment. This is it.'
   ];
 function formatFocusTime(minutes) {
     const hrs = Math.floor(minutes / 60);
@@ -1474,7 +1442,7 @@ function formatFocusTime(minutes) {
           showAchievement("Deep Focus Master", "Completed 1+ hour session!");
         }
         
-        showResponse("🎉 Focus session complete! You're on fire!");
+        showResponse('That’s how it’s done.');
       }
     }, 1000);
     
@@ -2139,7 +2107,7 @@ function formatFocusTime(minutes) {
               <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 0 1 3 3h-15a3 3 0 0 1 3-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 0 1-.982-3.172M9.497 14.25a7.454 7.454 0 0 0 .981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 0 0 7.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 0 0 2.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 0 1 2.916.52 6.003 6.003 0 0 1-5.395 4.972m0 0a6.726 6.726 0 0 1-2.749 1.35m0 0a6.772 6.772 0 0 1-3.044 0" />
             </svg>`,
             "Weekly Goal Complete!",
-            `You've crushed ${stats.completedGoals} goals so far!`
+            'Goal done. 50 grit earned.'
           );
         };
         btns.appendChild(doneBtn);
@@ -2387,7 +2355,7 @@ function formatFocusTime(minutes) {
   setInterval(updateCurrentTime, 60000);
 
   setTimeout(() => {
-    showResponse('Welcome back. Ready to build momentum today?', 'welcome');
+    showResponse('Welcome back.', 'welcome');
   }, 2000);
 
   function vibrate() {
@@ -2406,6 +2374,8 @@ function formatFocusTime(minutes) {
   });
 }
 
+const COACH_OFFLINE = 'I can’t connect right now. Try again.';
+
 async function getAIResponse(message) {
   try {
     // Better prompt that works for any language
@@ -2422,55 +2392,12 @@ async function getAIResponse(message) {
     });
     
     const data = await response.json();
-    return data.response || getUniversalFallback();
+    return data.response || COACH_OFFLINE;
     
   } catch (error) {
-    return getUniversalFallback();
+    return COACH_OFFLINE;
   }
 }
-
-// Universal fallback (works offline)
-function getUniversalFallback() {
-  const responses = [
-    "NO MORE EXCUSES! GET TO WORK! 💪",
-    "STOP THINKING. START DOING! 🔥",
-    "YOUR COMPETITION ISN'T RESTING! ⚡",
-    "DISCIPLINE > MOTIVATION! LET'S GO! 🚀",
-    "5-4-3-2-1 GO! ACTION NOW! 💯"
-  ];
-  return responses[Math.floor(Math.random() * responses.length)];
-}
-
-  function getMotivationFallbackResponse(message) {
-    const msg = message.toLowerCase();
-    
-    if (msg.includes('tired') || msg.includes('lazy') || msg.includes('quit')) {
-      const responses = [
-        "Tired? Good! That means you're pushing your limits. Keep going! 💪",
-        "Your mind quits before your body does. Push through that wall! 🔥",
-        "Champions are built in moments like this. Don't you dare quit now! ⚡"
-      ];
-      return responses[Math.floor(Math.random() * responses.length)];
-    }
-    
-    if (msg.includes('procrastinat') || msg.includes('delay') || msg.includes('later')) {
-      const responses = [
-        "Stop negotiating with yourself! 5-4-3-2-1 GO! Action beats intention every time 🚀",
-        "You're not procrastinating, you're choosing comfort over growth. Choose growth! 💯",
-        "The perfect moment doesn't exist. Start messy, start scared, but START NOW! ⚡"
-      ];
-      return responses[Math.floor(Math.random() * responses.length)];
-    }
-    
-    const defaultResponses = [
-      "What's your excuse today? Because I've heard them all and none of them matter. Let's GO! 🔥",
-      "You have 24 hours in a day like everyone else. How are you going to use them? ⏰",
-      "Stop waiting for motivation. Discipline is what separates winners from wishers! 💪",
-      "Your comfort zone is your enemy. Step outside it and watch yourself transform! ⚡"
-    ];
-    
-    return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
-  }
 
   async function sendChatMessage() {
     const message = chatInput.value.trim();
@@ -2675,7 +2602,7 @@ function startMainTimerCountdown() {
         
         setTimeout(() => {
           hideTimerPage();
-          showResponse("Focus session complete. Excellent work!", 'success');
+          showResponse('That’s how it’s done.', 'success');
         }, 1000);
       }
     }, 1000);

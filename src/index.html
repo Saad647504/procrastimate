@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <meta name="theme-color" content="#000000">
   <link rel="manifest" href="/manifest.json">
-  <meta name="description" content="Destroy procrastination with motivation from legends">
+  <meta name="description" content="Name the thing you’re avoiding, set a timer, and stay with it.">
 
   <style>
     * {
@@ -53,8 +53,7 @@
           <img src="assets/reshot-icon-brain-SYKDAZJRUC.svg" 
                alt="ProcrastiMate" 
                class="w-16 h-16 mx-auto mb-4 filter drop-shadow-lg" />
-          <h1 class="text-3xl font-bold text-white mb-2">Welcome Back</h1>
-          <p class="text-gray-400 text-sm">Time to destroy procrastination</p>
+          <h1 class="text-3xl font-bold text-white mb-2">Welcome back.</h1>
         </div>
         <form id="login-form">
           <input type="email" id="login-email" placeholder="Email" required
@@ -63,12 +62,12 @@
                  class="w-full bg-gray-800/50 rounded-xl p-4 text-white placeholder-gray-500 mb-6 focus:ring-2 focus:ring-red-500 outline-none">
           <button type="submit" id="login-btn"
                   class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-4 rounded-xl transition-all transform hover:scale-[1.02]">
-            UNLOCK BEAST MODE
+            Sign in
           </button>
         </form>
         <div class="text-center mt-6">
           <p class="text-gray-500 text-sm">
-            First time? <a href="#" id="show-signup" class="text-red-400 hover:text-red-300">Create Account</a>
+            <a href="#" id="show-signup" class="text-red-400 hover:text-red-300">Create an account</a>
           </p>
         </div>
       </div>
@@ -79,8 +78,7 @@
           <img src="assets/reshot-icon-brain-SYKDAZJRUC.svg" 
                alt="ProcrastiMate" 
                class="w-16 h-16 mx-auto mb-4 filter drop-shadow-lg" />
-          <h1 class="text-3xl font-bold text-white mb-2">Join The Grind</h1>
-          <p class="text-gray-400 text-sm">Your procrastination dies today</p>
+          <h1 class="text-3xl font-bold text-white mb-2">Let’s get to work.</h1>
         </div>
         <form id="signup-form">
           <input type="text" id="signup-name" placeholder="Full Name" required
@@ -91,12 +89,12 @@
                  class="w-full bg-gray-800/50 rounded-xl p-4 text-white placeholder-gray-500 mb-6 focus:ring-2 focus:ring-red-500 outline-none">
           <button type="submit" id="signup-btn"
                   class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-4 rounded-xl transition-all transform hover:scale-[1.02]">
-            START MY JOURNEY
+            Create account
           </button>
         </form>
         <div class="text-center mt-6">
           <p class="text-gray-500 text-sm">
-            Already grinding? <a href="#" id="show-login" class="text-red-400 hover:text-red-300">Sign In</a>
+            <a href="#" id="show-login" class="text-red-400 hover:text-red-300">I have an account</a>
           </p>
         </div>
       </div>
@@ -119,10 +117,10 @@
             <div class="relative z-10 h-full flex flex-col justify-between p-8 pt-20">
               <div>
                 <h1 class="text-3xl md:text-4xl font-bold text-white mb-3">
-                  Lock in and smash your goals.
+                  Lock in.
                 </h1>
                 <p class="text-base md:text-lg text-gray-200 max-w-md">
-                  Use our focus timer to stay disciplined.
+                  Name the thing you’re avoiding, set a timer, and stay with it until the brain is full.
                 </p>
               </div>
             </div>
@@ -133,10 +131,10 @@
             <div class="relative z-10 h-full flex flex-col justify-between p-8 pt-20">
               <div>
                 <h1 class="text-3xl md:text-4xl font-bold text-white mb-3">
-                  Daily tough-love motivation.
+                  Get moving.
                 </h1>
                 <p class="text-base md:text-lg text-gray-200 max-w-md">
-                  Stay inspired with quotes from top coaches.
+                  Pick a voice and press Play. The music keeps rolling until you press Start. Then it drops.
                 </p>
               </div>
             </div>
@@ -147,10 +145,10 @@
             <div class="relative z-10 h-full flex flex-col justify-between p-8 pt-20">
               <div>
                 <h1 class="text-3xl md:text-4xl font-bold text-white mb-3">
-                  Track your progress.
+                  See it add up.
                 </h1>
                 <p class="text-base md:text-lg text-gray-200 max-w-md">
-                  See your streaks, minutes focused, and achievements.
+                  Your streak, your minutes and your goals, all in one place.
                 </p>
               </div>
             </div>
@@ -161,10 +159,10 @@
             <div class="relative z-10 h-full flex flex-col justify-between p-8 pt-20">
               <div>
                 <h1 class="text-3xl md:text-4xl font-bold text-white mb-3">
-                  Your personal AI coach.
+                  Talk it out.
                 </h1>
                 <p class="text-base md:text-lg text-gray-200 max-w-md">
-                  Get guidance whenever you need it.
+                  Your AI coach is there whenever you get stuck.
                 </p>
               </div>
             </div>
@@ -236,7 +234,7 @@
 
           <div class="relative glass-card rounded-2xl p-6 w-[170px] h-[140px] flex-shrink-0 hover-lift cursor-pointer overflow-hidden">
             <div class="relative z-20">
-              <div class="text-sm font-semibold text-red-500 uppercase tracking-wide mb-3">Tasks Crushed</div>
+              <div class="text-sm font-semibold text-red-500 uppercase tracking-wide mb-3">Tasks</div>
               <div class="text-3xl font-bold mb-2 progress-tasks">23</div>
               <div class="text-sm text-gray-300 mb-4">This week</div>
             </div>
@@ -346,8 +344,8 @@
       <!-- motivation tab -->
       <section id="tab-motivation" class="tab-section hidden">
         <div class="text-center mb-6 tab-content">
-          <h2 class="text-2xl font-bold mb-2">Get Motivated</h2>
-          <p class="text-sm text-gray-400">Raw truth from legends</p>
+          <h2 class="text-2xl font-bold mb-2">Get moving.</h2>
+          <p class="text-sm text-gray-400">Choose who you want to hear</p>
         </div>
 
         <div class="relative mb-6">
@@ -579,8 +577,8 @@
                 <path d="M15.75 7.5c-1.376 0-2.739.057-4.086.169C10.124 7.797 9 9.103 9 10.609v4.285c0 1.507 1.128 2.814 2.67 2.94 1.243.102 2.5.157 3.768.165l2.782 2.781a.75.75 0 001.28-.53v-2.39l.33-.026c1.542-.125 2.67-1.433 2.67-2.94v-4.286c0-1.505-1.125-2.811-2.664-2.94A49.392 49.392 0 0015.75 7.5z" />
               </svg>
             </div>
-            <h2 class="text-xl font-bold text-white mb-1">Meet Your AI Coach</h2>
-            <p class="text-xs text-gray-400 mb-2">Your personal productivity & motivation expert</p>
+            <h2 class="text-xl font-bold text-white mb-1">Talk it out.</h2>
+            <p class="text-xs text-gray-400 mb-2">Your AI coach is there whenever you get stuck.</p>
             <div class="bg-gray-800/50 rounded-lg p-3 text-xs text-gray-300 leading-relaxed">
                Get motivated •  Set goals •  Stay accountable •  Beat procrastination
             </div>
@@ -597,7 +595,7 @@
                     <span class="text-white text-sm font-bold">🤖</span>
                   </div>
                   <div class="bg-gray-800 rounded-xl p-3 max-w-xs">
-                    <p class="text-white text-sm">Hey! I'm your AI coach. Ready to crush some goals today? Ask me anything about productivity, motivation, or beating procrastination! 🔥</p>
+                    <p class="text-white text-sm">What’s been sitting on your list the longest?</p>
                   </div>
                 </div>
               </div>
@@ -698,7 +696,6 @@
         <!-- App Info -->
         <div class="text-center pt-4">
           <p class="text-xs text-gray-500">ProcrastiMate v1.0.0</p>
-          <p class="text-xs text-gray-600">© 2024 Beast Mode Inc.</p>
         </div>
       </div>
     </div>

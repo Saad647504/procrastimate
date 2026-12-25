@@ -1,7 +1,7 @@
 {
-  "name": "ProcrastiMate - Destroy Procrastination",
+  "name": "ProcrastiMate",
   "short_name": "ProcrastiMate",
-  "description": "Destroy procrastination with motivation from legends",
+  "description": "Name the thing you’re avoiding, set a timer, and stay with it.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
