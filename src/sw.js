@@ -9,7 +9,7 @@ const APP_FILES = [
   'manifest.json',
   'css/app.css',
   ...[
-    ...['account', 'brain', 'coach', 'edit', 'edits', 'focus', 'main', 'motivation', 'page', 'progress'],
+    ...['account', 'brain', 'brain2d', 'coach', 'edit', 'edits', 'focus', 'main', 'motivation', 'page', 'progress'],
     ...['quotes', 'record', 'scenes', 'settings', 'sound', 'stats', 'store', 'timer'],
   ].map((name) => `js/${name}.js`),
 ];

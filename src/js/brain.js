@@ -1,9 +1,12 @@
 // The brain: one lit surface. Red follows the folds outwards from the middle; `pose` says where the camera should be.
 export function brain(cv, pose, still) {
   const gl = cv.getContext('webgl2', { antialias: false, powerPreference: 'low-power' });
-  if (!gl) return { flash() {}, ready: Promise.resolve(false) };
   let yes;
   const ready = new Promise((r) => (yes = r));
+  let flat = null; // draws without WebGL2, see brain2d.js
+  let left = false; // WebGL2 is missing, failed or was lost for good
+  let running = false;
+  let cleared = false; // a canvas is empty after it gets a new size
   const cam = { x: 0, y: 0, s: 1, r: 0, p: 0, d: 0, b: 1, k: 0, ok: false },
     l = { x: -0.5, y: -0.6, tx: -0.5, ty: -0.6 },
     U = {};
@@ -58,6 +61,7 @@ void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),b=(px-C)/S;
     );
     sh(gl.FRAGMENT_SHADER, FS);
     gl.linkProgram(P);
+    if (!gl.getProgramParameter(P, gl.LINK_STATUS) && !gl.isContextLost()) throw Error(gl.getProgramInfoLog(P));
     gl.useProgram(P);
     for (const k of 'TRCLSAPtDWBKGVEXZ') U[k] = gl.getUniformLocation(P, k);
     const T2 = gl.TEXTURE_2D;
@@ -76,6 +80,7 @@ void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),b=(px-C)/S;
     dpr = Math.min(1.5, devicePixelRatio || 1) * q;
     cv.width = Math.round(innerWidth * dpr);
     cv.height = Math.round(innerHeight * dpr);
+    cleared = true;
   };
   function frame(now) {
     requestAnimationFrame(frame);
@@ -112,13 +117,36 @@ void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),b=(px-C)/S;
     last = now;
     if (document.visibilityState === 'visible' && raw < 400 && q > 0.5) {
       slow = raw > 34 && mv > 2e-5 ? slow + 1 : Math.max(0, slow - 0.5);
-      if (slow > 24) {
+      if (slow > (left ? 5 : 24)) {
         q *= 0.8;
         slow = 0;
         size();
       }
     }
     const y = cam.y - (g.off || 0);
+    if (left) {
+      flat?.({
+        x: cam.x * dpr + l.x * 14 * dpr,
+        y: y * dpr + l.y * 10 * dpr,
+        s: cam.s * dpr,
+        r: cam.r,
+        p: cam.p * 1.04,
+        d: cam.d,
+        b: cam.b,
+        k: cam.k,
+        t: still.matches ? 0 : (now / 1000) % 1000,
+        v: still.matches ? 0 : g.v || 0,
+        e: g.e || 0,
+        z: g.z ?? -9,
+        burst: g.burst || 0,
+        wave: wave < 0 ? -9 : wave,
+        grow,
+        slow: q < 1,
+        cleared,
+      });
+      if (flat) cleared = false;
+      return;
+    }
     if (y + cam.s * 0.55 < 0) {
       gl.clearColor(0.043, 0.043, 0.047, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -144,19 +172,65 @@ void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),b=(px-C)/S;
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   const im = new Image();
-  im.onload = () => {
+  const start = () => {
+    size();
+    if (!running) requestAnimationFrame(frame);
+    running = true;
+    cv.classList.add('on');
+    yes(true);
+  };
+  // A canvas that has had WebGL can't be used for anything else, so the other way gets a new one.
+  async function withoutWebGL() {
+    if (left) return;
+    left = true;
     try {
-      init(im);
-      size();
-      requestAnimationFrame(frame);
-      cv.classList.add('on');
-      yes(true);
+      const next = cv.cloneNode();
+      const { flatBrain } = await import('./brain2d.js');
+      flat = await flatBrain(next);
+      cv.replaceWith(next);
+      cv = next;
+      void cv.offsetWidth; // so it fades in
+      start();
     } catch (e) {
-      console.error(e);
+      console.warn('The brain can’t be drawn here:', e.message);
       yes(false);
     }
-  };
-  im.src = 'assets/brain.webp';
+  }
+  if (gl) {
+    im.onload = () => {
+      try {
+        init(im);
+        start();
+      } catch (e) {
+        console.warn(e);
+        withoutWebGL();
+      }
+    };
+    im.onerror = withoutWebGL;
+    im.src = 'assets/brain.webp';
+    // The graphics chip can be taken away, for example when a computer wakes up. Usually it comes back.
+    let waiting;
+    cv.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      let seconds = 0;
+      clearInterval(waiting);
+      waiting = setInterval(() => {
+        if (document.visibilityState !== 'visible' || ++seconds < 2) return;
+        clearInterval(waiting);
+        withoutWebGL();
+      }, 1000);
+    });
+    cv.addEventListener('webglcontextrestored', () => {
+      clearInterval(waiting);
+      if (left) return;
+      try {
+        init(im);
+      } catch (e) {
+        console.warn(e);
+        withoutWebGL();
+      }
+    });
+  } else withoutWebGL();
   addEventListener('resize', () => {
     size();
     cam.ok = false;
