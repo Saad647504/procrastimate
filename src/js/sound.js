@@ -34,7 +34,7 @@ function wake() {
     an = ctx.createAnalyser();
     an.fftSize = 512;
     an.connect(out);
-    FX.forEach((n) => load(`assets/sfx/${n}.mp3`));
+    FX.forEach((n) => load(`assets/sfx/${n}.mp3`).catch(() => {}));
   }
   if (ctx.state === 'suspended') ctx.resume();
 }
