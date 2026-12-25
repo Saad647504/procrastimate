@@ -10,7 +10,8 @@ import * as store from './store.js';
 let creating = false;
 function showForm() {
   $('#nm').hidden = !creating;
-  $('#a-t').textContent = creating ? 'Let’s get to work.' : 'Welcome back.';
+  const hello = store.usedBefore() ? 'Welcome back.' : 'Welcome.';
+  $('#a-t').textContent = creating ? 'Let’s get to work.' : hello;
   $('#a-b').textContent = creating ? 'Create account' : 'Sign in';
   $('#a-s').textContent = creating ? 'I have an account' : 'Create an account';
   $('#a-e').textContent = '';
@@ -186,6 +187,7 @@ export function setupSettings() {
     store.lookAround();
     welcome();
   };
+  showForm();
   const note = sessionStorage.getItem('pm:note');
   sessionStorage.removeItem('pm:note');
   if (note) $('#a-e').textContent = note;

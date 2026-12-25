@@ -42,7 +42,10 @@ const waitingKey = (uid) => `pm:todo:${uid}`; // changes the account doesn't hav
 export const person = () => read('pm:person', null);
 export const uid = () => person()?.uid || null;
 
-export const lookAround = () => write('pm:person', { guest: true });
+export function lookAround() {
+  setSetting('used', true);
+  write('pm:person', { guest: true });
+}
 
 // `guestWork` is what this person did before signing in, or null. It moves into the account once.
 export function signedIn(p, guestWork) {
@@ -54,6 +57,7 @@ export function signedIn(p, guestWork) {
     if (kind === 'cloud' || !read(key, []).length) remove(key);
     write('pm:session', null);
   }
+  setSetting('used', true);
   write('pm:person', p);
   remove(GUEST);
   if (guestWork) act({ type: 'join', data: guestWork });
@@ -73,9 +77,11 @@ export function forgetPerson() {
 }
 
 export const usedOldVersion = () => read('procrastimateStats', null) !== null;
+// Has anyone used the app in this browser? It decides between "Welcome." and "Welcome back."
+export const usedBefore = () => settings().used || settings().tour || usedOldVersion();
 
 /* ---------- settings and small facts about this device */
-const DEFAULTS = { sound: true, mute: false, background: '', notify: false, opening: '', tour: false };
+const DEFAULTS = { sound: true, mute: false, background: '', notify: false, opening: '', tour: false, used: false };
 export const settings = () => ({ ...DEFAULTS, ...read('pm:settings', {}) });
 export const setSetting = (name, value) => write('pm:settings', { ...settings(), [name]: value });
 

@@ -54,7 +54,7 @@ async function waitForAnswer() {
   } catch {
     // never a made-up answer, and no grit for it
     waiting.remove();
-    const sorry = say('I can’t connect right now. Try again. ', 'oops');
+    const sorry = say('I can’t connect right now. ', 'oops');
     const again = el('button', 'Try again', 'ln');
     again.onclick = () => {
       if (view.thinking) return;
