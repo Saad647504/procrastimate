@@ -41,7 +41,7 @@ Then open http://localhost:8000. Accounts made there are real accounts. The coac
 
 **Saving** (`store.js`, `record.js`, `account.js`). A guest's record stays in the browser. With an account, every change gets a number and waits in a list on the device until the account has it. The account remembers the last number from each device, so a change that is sent twice counts once, and two devices add up. `firestore.rules` only lets people reach their own document.
 
-**The brain** (`brain.js`) is one image with a WebGL2 shader. The image tells the shader how deep each fold is and when the red gets there. The fill is the real progress of the session.
+**The brain** (`brain.js`) is one image with a WebGL2 shader. The image tells the shader how deep each fold is and when the red gets there. The fill is the real progress of the session. Browsers without WebGL2 get the same brain on a normal canvas (`brain2d.js`), from pictures and light data that `tools/brain-pictures.mjs` makes with the real shader.
 
 **The coach** (`coach-worker/`) is a small Cloudflare Worker. It keeps the OpenAI key and the coach's instructions out of the page, and limits how many messages it takes.
 
@@ -60,8 +60,11 @@ You need Node 20 or newer, Java and Chrome.
 ```bash
 cd tests
 npm ci
-npm run unit   # dates, streaks, the timer and saving
-npm run e2e    # the whole app in Chrome, on a computer and a phone screen
+npm run unit         # dates, streaks, the timer and saving
+npm run e2e:chrome   # the whole app in Chrome, on a computer and a phone screen
+
+npx playwright install firefox webkit
+npm run e2e          # the same in Chrome, Chrome without WebGL2, Firefox and WebKit (Safari's engine)
 ```
 
 Accounts run in Firebase's emulator and the coach's replies are made up, so the tests never touch real data. They also run on GitHub with every push.

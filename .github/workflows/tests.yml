@@ -7,13 +7,30 @@ permissions:
   contents: read
 
 jobs:
-  tests:
+  unit:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Unit tests, on Toronto time
+        run: npm --prefix tests run unit
+        env:
+          TZ: America/Toronto
+
+  browsers:
+    name: ${{ matrix.browser }} (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4] # the browser tests, split over four machines
+        browser: [chrome, chrome-without-webgl, firefox, webkit]
+        part: [1, 2, 3, 4] # the tests of each browser, split over four machines
     defaults:
       run:
         working-directory: tests
@@ -31,15 +48,15 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci
-      - name: Unit tests, on Toronto time
-        run: npm run unit
-        env:
-          TZ: America/Toronto
+      - if: matrix.browser == 'firefox' || matrix.browser == 'webkit' # Chrome is already there
+        run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Browser tests
-        run: npm run e2e -- --shard=${{ matrix.part }}/4
+        run: >
+          npm run e2e -- --shard=${{ matrix.part }}/4
+          --project=${{ matrix.browser }}-computer --project=${{ matrix.browser }}-phone
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: what-went-wrong-${{ matrix.part }}
+          name: what-went-wrong-${{ matrix.browser }}-${{ matrix.part }}
           path: tests/test-results
           retention-days: 7
