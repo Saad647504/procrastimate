@@ -59,6 +59,24 @@ test('sessions finished offline reach the account later, once', async ({ device 
   await site.close();
 });
 
+test('without WebGL2 the brain is also there without internet, after one visit', async ({ device }) => {
+  const site = await startSite();
+  const { context, page } = await device({ offlineOk: true, serviceWorkers: 'allow', address: site.url, noWebGL: true, brain: true });
+  const p = await page();
+  await ready(p);
+  const kept = () =>
+    p.evaluate(async () => {
+      const all = await Promise.all((await caches.keys()).map(async (name) => (await caches.open(name)).keys()));
+      return all.flat().filter((file) => file.url.includes('/brain2d/')).length;
+    });
+  await expect.poll(kept, { timeout: 40_000 }).toBe(9);
+  await noInternet({ context }, site, true);
+  await p.reload();
+  await expect(p.locator('#gl')).toHaveClass(/on/, { timeout: 30_000 });
+  expect(await p.evaluate(() => !!document.querySelector('#gl').getContext('2d'))).toBe(true);
+  await site.close();
+});
+
 test('the account saved it but the answer got lost: still once', async ({ device }) => {
   const { context, p, uid } = await person(device);
   let lose = true;
@@ -79,6 +97,7 @@ test('the account saved it but the answer got lost: still once', async ({ device
 });
 
 test('two devices add up', async ({ device }) => {
+  test.slow(); // two brains at once
   const { email, uid } = await h.account({ dailyActivity: { '2026-09-01': { focusMinutes: 30, sessions: 1 } } });
   const devices = await Promise.all([1, 2].map(() => device({ offlineOk: true })));
   const [p, q] = await Promise.all(devices.map((d) => d.page()));

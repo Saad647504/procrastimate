@@ -73,6 +73,7 @@ export async function flatBrain(cv) {
   if (!g) throw Error('no canvas');
   const lights = loadLight();
   const outline = lights.then((l) => outlineOf(l.fold));
+  outline.catch(() => {}); // the same problem is reported by `lights`
   const [light, grey, red] = await Promise.all([
     lights,
     picture('tilted-grey', outline),
@@ -552,14 +553,21 @@ export async function flatBrain(cv) {
     g.drawImage(sum, 0, 0, cv.width, cv.height);
   }
 
-  // Soon after the first picture: the one for a session, so it is there when someone presses Start. The rest
-  // is only fetched, so the browser has it when Motivation needs it, also without internet.
+  // Soon after the first picture: the one for a session, so it is there when someone presses Start. Then every
+  // file is fetched once more through sw.js, which keeps it. On a first visit sw.js starts later than the brain,
+  // and without this there would be no brain when the app is opened without internet.
   setTimeout(async () => {
     const next = innerWidth > innerHeight ? 'sideways' : 'upright';
     await loadedSoon(next);
     makeMasks();
-    for (const name of ['upright', 'sideways', 'turned'])
-      if (name !== next) for (const color of ['grey', 'red']) await fetch(`${FILES}${name}-${color}.webp`).catch(() => {});
+    const worker = navigator.serviceWorker;
+    if (worker && !worker.controller)
+      await new Promise((go) => {
+        worker.addEventListener('controllerchange', go, { once: true });
+        setTimeout(go, 20_000);
+      });
+    const files = Object.keys(ANGLES).flatMap((name) => [`${name}-grey.webp`, `${name}-red.webp`]);
+    for (const file of ['light.bin', ...files]) await fetch(FILES + file).catch(() => {});
   }, 1200);
 
   // o: x, y and s in pixels of the canvas, lx and ly = where the light is, r, p, b, d, k and e as in `pose`, v = how loud, z = where the
