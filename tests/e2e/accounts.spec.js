@@ -82,6 +82,7 @@ test('someone still signed in from the first version keeps newer data of this de
 });
 
 test('nothing of the first person is left for the second', async ({ device }) => {
+  test.slow(); // the longest one: five sign-ins and sign-outs in two tabs
   const { page } = await device();
   const p = await page();
   const first = h.newEmail();
