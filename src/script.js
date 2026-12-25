@@ -337,7 +337,7 @@ function updateWeeklyProgress() {
   const modalOverlay = document.getElementById('modal-overlay');
   const modalMessage = document.getElementById('modal-message');
   const modalClose = document.getElementById('modal-close');
-  const speakerCards = document.querySelectorAll('.speaker-card, .speaker-card-premium');
+  let speakerCards = [];
   const quoteDisplay = document.getElementById('quote-display');
   const quoteText = document.getElementById('quote-text');
   const quoteAuthor = document.getElementById('quote-author');
@@ -843,192 +843,155 @@ function cleanupOldData() {
     }
   }
 
-  // quotes data
-  const quotes = {
-    goggins: [
-      "YOU ARE IN DANGER OF LIVING A LIFE SO COMFORTABLE THAT YOU NEVER REALIZE YOUR TRUE POTENTIAL",
-      "THE ONLY PERSON WHO WAS GOING TO TURN MY LIFE AROUND WAS ME",
-      "WHEN YOU THINK YOU'RE DONE, YOU'RE ONLY AT 40% OF YOUR BODY'S CAPABILITY",
-      "STAY HARD! DON'T LET YOUR MIND BULLY YOUR BODY",
-      "THE MOST IMPORTANT CONVERSATIONS YOU'LL HAVE ARE WITH YOURSELF",
-      "YOU HAVE TO BUILD CALLUSES ON YOUR BRAIN JUST LIKE YOUR HANDS",
-      "SUFFERING IS THE TRUE TEST OF LIFE",
-      "WE LIVE IN AN EXTERNAL WORLD. TO FIND GREATNESS, YOU HAVE TO GO INSIDE"
-    ],
-    jocko: [
-      "Discipline equals freedom.",
-      "Get up early and go. Go after it.",
-      "Extreme ownership. Take responsibility for everything.",
-      "Don't expect to be motivated every day to get out there and make things happen.",
-      "The moment the alarm goes off is the first test; it sets the tone for the rest of the day.",
-      "Good. When things are going bad, there's going to be some good that will come from it.",
-      "The pathway to improvement is a full recognition of lack thereof.",
-      "Leadership is the most important thing on the battlefield."
-    ],
-    gary: [
-      "Your legacy is being written by yourself. Make the right decisions.",
-      "Skills are cheap. Passion is priceless.",
-      "The biggest risk is not taking any risk.",
-      "Patience is the secret sauce. Patience with urgency.",
-      "Stop whining. Stop complaining. Stop making excuses.",
-      "You have to understand your own personal DNA.",
-      "I'm not afraid to fail. I'm afraid to not try.",
-      "Hustle is the most important word ever."
-    ],
-    andrew_tate: [
-      "You are exactly where you deserve to be. Change who you are and you will change how you live.",
-      "Your mind must be stronger than your feelings.",
-      "The temporary satisfaction of quitting is outweighed by the eternal suffering of being nobody.",
-      "Discipline is the key to all success. Absolutely is.",
-      "Close your eyes. Focus on making yourself feel excited, powerful. Imagine destroying every obstacle.",
-      "The harder you work, the more important you become.",
-      "Sadness is a warning. You feel it for a reason."
-    ],
-    kobe: [
-      "Everything negative – pressure, challenges – is all an opportunity for me to rise.",
-      "The moment you give up is the moment you let someone else win.",
-      "Pain doesn't tell you when you ought to stop. Pain is the little voice in your head that tries to hold you back.",
-      "I have nothing in common with lazy people who blame others for their lack of success.",
-      "Great things come from hard work and perseverance. No excuses.",
-      "The most important thing is to try and inspire people so that they can be great at whatever they want to do.",
-      "If you're afraid to fail, then you're probably going to fail."
-    ],
-    mike_tyson: [
-     "Discipline is doing what you hate to do, but nonetheless doing it like you love it.",
-     "Everyone has a plan until they get punched in the mouth.",
-     "In order to succeed greatly, you have to be prepared to fail greatly.",
-     "The fighting is the reward. The fighting is the answer.",
-     "I'm the best ever. There's never been anybody as ruthless.",
-     "Fear is the greatest obstacle to learning. But fear is your best friend.",
-     "Without discipline, no matter how good you are, you are nothing."
-   ],
-   ct_fletcher: [
-     "IT'S STILL YOUR SET!",
-     "ISYMFS - It's Still Your Mother F***ing Set!",
-     "Obsession is what lazy people call dedication.",
-     "Pain is necessary. Embrace the pain.",
-     "I command you to grow!",
-     "Your mind is the strongest muscle in your body.",
-     "Comfort makes more prisoners than all the jails combined."
-   ],
-   les_brown: [
-     "You don't have to be great to get started, but you have to get started to be great.",
-     "If you do what is easy, your life will be hard. But if you do what is hard, your life will be easy.",
-     "You must be willing to do what others won't do today, to have what others won't have tomorrow.",
-     "The graveyard is the richest place on earth. Don't go there with your dreams.",
-     "Most people fail in life not because they aim too high and miss, but because they aim too low and hit.",
-     "You gotta be hungry!",
-     "It's possible. It's necessary. It's hard. It's worth it."
-   ],
-   eric_thomas: [
-     "When you want to succeed as bad as you want to breathe, then you'll be successful.",
-     "Pain is temporary. It may last a minute, an hour, a day, or even a year, but eventually it will subside.",
-     "You can't cheat the grind. It knows how much you've invested. It won't give you nothing you haven't worked for.",
-     "Stop being average. You're not even good. You were born to be great.",
-     "The only way to get out of mediocrity is to keep shooting for excellence.",
-     "Champions don't become champions in the ring. They become champions in their daily training.",
-     "Everybody wants to be a beast, until it's time to do what beasts do."
-   ],
-   tony_robbins: [
-     "The only impossible journey is the one you never begin.",
-     "Your past does not equal your future.",
-     "The path to success is to take massive, determined action.",
-     "Where focus goes, energy flows and results show.",
-     "It's not what we do once in a while that shapes our lives. It's what we do consistently.",
-     "The quality of your life is the quality of your relationships.",
-     "Setting goals is the first step in turning the invisible into the visible."
-   ],
-   jordan_peterson: [
-     "Compare yourself to who you were yesterday, not to who someone else is today.",
-     "What you aim at determines what you see.",
-     "You cannot be protected from the things that frighten you and hurt you, but if you identify with the part of your being that is responsible for transformation, then you are always equal to the moment.",
-     "Pursue what is meaningful, not what is expedient.",
-     "To stand up straight with your shoulders back is to accept the terrible responsibility of life.",
-     "You're going to pay a price for every bloody thing you do and everything you don't do.",
-     "The purpose of life is finding the largest burden that you can bear and bearing it."
-   ],
-   joe_rogan: [
-     "Be the hero of your own story.",
-     "Excellence in anything increases your potential in everything.",
-     "The universe rewards calculated risk and passion.",
-     "There's only one way to avoid criticism: do nothing, say nothing, and be nothing.",
-     "The key to happiness doesn't lay in numbers in a bank account but in the way we make others feel.",
-     "If you ever start taking things too seriously, just remember that we are talking monkeys on an organic spaceship flying through the universe.",
-     "Write down things you want to improve. Write down things you want to learn. Write down ways to be better."
-   ],
-   andy_frisella: [
-     "You are your only limit.",
-     "Champions don't become champions in the ring. They become champions in their daily training.",
-     "Success is never owned, it's rented. And the rent is due every day.",
-     "Nobody is coming to save you. This life is 100% your responsibility.",
-     "Winners win. Losers make excuses.",
-     "Dreams don't work unless you do.",
-     "The only thing standing between you and your goal is the story you keep telling yourself."
-   ],
-   cam_hanes: [
-     "Nobody cares, work harder.",
-     "Lift heavy, run hard, hunt harder.",
-     "The only easy day was yesterday.",
-     "Comfort is your enemy.",
-     "Keep hammering.",
-     "You can't hurt me.",
-     "Pain is just weakness leaving the body."
-   ],
-   ross_edgley: [
-     "Strength is not a physical capacity. It is an indomitable will.",
-     "You're capable of so much more than you know.",
-     "The body achieves what the mind believes.",
-     "Comfort zone is where dreams go to die.",
-     "Embrace the suck.",
-     "You don't have to be great to start, but you have to start to be great.",
-     "The ocean doesn't care how tough you think you are."
-   ],
-   wim_hof: [
-     "The cold is my teacher.",
-     "We can do more than we think.",
-     "Feeling is understanding.",
-     "If you can learn how to use your mind, anything is possible.",
-     "The cold is merciless but righteous.",
-     "Breathe motherf***er!",
-     "We have become alienated from nature, but the cold is bringing us back."
-   ],
-   conor_mcgregor: [
-     "There's no talent here, this is hard work. This is an obsession.",
-     "Doubt is only removed by action. If you're not working then that's when doubt comes in.",
-     "I am cocky in prediction. I am confident in preparation, but I am always humble in victory or defeat.",
-     "Precision beats power, and timing beats speed.",
-     "We're not here to take part, we're here to take over.",
-     "I fear no man. If you breathe oxygen, I do not fear you.",
-     "Excellence is not a skill, excellence is an attitude."
-   ],
-   dan_pena: [
-     "You can't have a million dollar dream with a minimum wage work ethic.",
-     "Show me your friends and I'll show you your future.",
-     "Tough times don't last – tough people do.",
-     "Fear is the thief of dreams.",
-     "Just f***ing do it!",
-     "You've been playing it small your whole life.",
-     "Don't waste time on things you can't control."
-   ],
-   grant_cardone: [
-     "Success is your duty, obligation and responsibility.",
-     "Average is a failing formula.",
-     "Go all in on your dreams, or don't go at all.",
-     "Your greatness is limited only by the investments you make in yourself.",
-     "Be obsessed or be average.",
-     "Success loves speed.",
-     "10X your goals and 10X your actions."
-   ],
-   alex_hormozi: [
-     "You don't become confident by shouting affirmations in the mirror, but by having a stack of undeniable proof that you are who you say you are.",
-     "The longer you delay the ask, the bigger the ask you can make.",
-     "Skills pay the bills.",
-     "Poor people stay poor because they think the money is the problem.",
-     "The work works on you more than you work on it.",
-     "Volume negates luck.",
-     "You get rich by becoming valuable, not by trading time."
-   ]
-  };
+  // people and their quotes
+  const people = [
+    {
+      id: "goggins",
+      name: "David Goggins",
+      role: "Retired Navy SEAL and author",
+      quotes: [
+        "Denial is the ultimate comfort zone.",
+        "Most wars are won or lost in our own heads.",
+        "The most important conversations you’ll have are with yourself.",
+        "We’re either getting better, or we’re getting worse.",
+        "The only person who was going to turn my life around was me!"
+      ]
+    },
+    {
+      id: "jocko",
+      name: "Jocko Willink",
+      role: "Retired Navy SEAL commander",
+      quotes: [
+        "Don’t expect to be motivated every day. You won’t be.",
+        "Don’t count on motivation. Count on discipline.",
+        "You know what you have to do.",
+        "Don’t wait anymore. Don’t make any more excuses.",
+        "Make yourself do it.",
+        "Discipline equals freedom."
+      ]
+    },
+    {
+      id: "ali",
+      name: "Muhammad Ali",
+      role: "Heavyweight boxing champion",
+      quotes: [
+        "I hated every minute of it.",
+        "I only start counting when it starts hurting.",
+        "Ain’t nothing wrong with going down. It’s staying down that’s wrong.",
+        "I am the greatest! I said that even before I knew I was!",
+        "Suffer now, and live the rest of your life as a champion!"
+      ]
+    },
+    {
+      id: "jordan",
+      name: "Michael Jordan",
+      role: "Six-time NBA champion",
+      quotes: [
+        "I’ve missed more than nine thousand shots in my career.",
+        "I’ve failed over, and over, and over again in my life.",
+        "And that is why I succeed.",
+        "Obstacles don’t have to stop you.",
+        "If you run into a wall, don’t turn around and give up.",
+        "Figure out how to climb it, go through it, or work around it.",
+        "I can accept failure. But I can’t accept not trying."
+      ]
+    },
+    {
+      id: "serena",
+      name: "Serena Williams",
+      role: "23-time Grand Slam champion",
+      quotes: [
+        "Everything comes at a cost. Just what are you willing to pay for it?",
+        "Luck has nothing to do with it.",
+        "You have to believe in yourself when no one else does.",
+        "I’ve grown most not from victories, but setbacks.",
+        "Whatever fear I have inside me, my desire to win is always stronger.",
+        "I always believe I can beat the best!",
+        "I just never give up! I fight to the end!"
+      ]
+    },
+    {
+      id: "eric-thomas",
+      name: "Eric Thomas",
+      role: "Speaker",
+      quotes: [
+        "You don’t want it bad. You just kinda want it.",
+        "Most of you don’t want success as much as you want to sleep.",
+        "Don’t cry to give up. Cry to keep going.",
+        "You already in pain! You already hurt! Get a reward from it!",
+        "At the end of pain is success!",
+        "When you want to succeed as bad as you want to breathe, then you’ll be successful!"
+      ]
+    },
+    {
+      id: "les-brown",
+      name: "Les Brown",
+      role: "Speaker",
+      quotes: [
+        "Someone’s opinion of you does not have to become your reality.",
+        "Accept responsibility for your life.",
+        "Live out of your imagination, instead of out of your memory.",
+        "If you can look up, you can get up.",
+        "You gotta be hungry!",
+        "It’s possible! It’s necessary! It’s hard! It’s worth it!",
+        "It’s not over until you win!"
+      ]
+    },
+    {
+      id: "gary-vee",
+      name: "Gary Vaynerchuk",
+      role: "Entrepreneur",
+      quotes: [
+        "Stop whining. Start hustling.",
+        "Don’t ever let your circumstances determine your outcome.",
+        "You are bigger and better than that.",
+        "You can’t read about push-ups. You gotta do them.",
+        "Don’t justify your dreams! Execute on them!",
+        "Skills are cheap! Passion is priceless!"
+      ]
+    },
+    {
+      id: "bruce-lee",
+      name: "Bruce Lee",
+      role: "Martial artist and actor",
+      quotes: [
+        "There are no limits. There are plateaus, but you must not stay there.",
+        "You must go beyond them.",
+        "A man must constantly exceed his level.",
+        "Empty your mind. Be formless. Shapeless, like water.",
+        "Water can flow, or it can crash.",
+        "Be water, my friend."
+      ]
+    },
+    {
+      id: "denzel",
+      name: "Denzel Washington",
+      role: "Actor",
+      quotes: [
+        "Nothing in life is worthwhile unless you take risks.",
+        "You will fail at some point in your life.",
+        "If you don’t fail, you’re not even trying.",
+        "Every failed experiment is one step closer to success.",
+        "Never be discouraged. Never hold back. Give everything you’ve got.",
+        "And when you fall, fall forward."
+      ]
+    },
+    {
+      id: "kipchoge",
+      name: "Eliud Kipchoge",
+      role: "Olympic marathon champion",
+      quotes: [
+        "Only the disciplined ones are free in life.",
+        "If you are undisciplined, you are a slave to your moods.",
+        "It’s the undisciplined ones who are in prison.",
+        "The world is full of challenges, and we need to challenge ourselves.",
+        "We should not think in limits.",
+        "No human is limited."
+      ]
+    }
+  ];
+
+  const SPEAKER_COLOR = '#ef4444';
 
   const toughLoveMessages = [
     "STOP MAKING EXCUSES. YOUR FUTURE SELF IS COUNTING ON YOU RIGHT NOW.",
@@ -1748,6 +1711,18 @@ function formatFocusTime(minutes) {
     updateVerticalArrows();
   }
 
+  // one card per person, copied from the template in index.html
+  const cardTemplate = document.getElementById('speaker-card');
+  const cardList = document.getElementById('speaker-cards-vertical');
+  people.forEach(person => {
+    const card = cardTemplate.content.firstElementChild.cloneNode(true);
+    card.dataset.speaker = person.id;
+    card.querySelector('h3').textContent = person.name;
+    card.querySelector('p').textContent = person.role;
+    cardList.appendChild(card);
+  });
+  speakerCards = document.querySelectorAll('.speaker-card-premium');
+
   // click to select speaker and show quote
   speakerCards.forEach(card => {
     card.addEventListener('click', (e) => {
@@ -1759,11 +1734,10 @@ function formatFocusTime(minutes) {
 
       currentSpeaker = speaker;
       lastSpeaker = speaker;
-      currentQuotes = quotes[speaker] || [];
+      currentQuotes = people.find(p => p.id === speaker)?.quotes || [];
 
       if (typingTimeout) clearTimeout(typingTimeout);
 
-      const theme = getSpeakerTheme(currentSpeaker);
       function getCardSurface(el) { return el.querySelector('.relative'); }
       
       speakerCards.forEach(c => {
@@ -1773,7 +1747,7 @@ function formatFocusTime(minutes) {
       });
       const surface = getCardSurface(card);
       if (surface) {
-        surface.style.boxShadow = `0 0 0 2px ${theme.hex}, 0 10px 28px ${hexToRgba(theme.hex, 0.22)}`;
+        surface.style.boxShadow = `0 0 0 2px ${SPEAKER_COLOR}, 0 10px 28px ${hexToRgba(SPEAKER_COLOR, 0.22)}`;
       }
       card.classList.add('active-speaker');
 
@@ -1872,32 +1846,6 @@ function formatFocusTime(minutes) {
     addChar();
   }
 
-  function getSpeakerTheme(speaker) {
-    const themes = {
-      goggins: { hex: '#ef4444' },
-      jocko: { hex: '#3b82f6' },
-      gary: { hex: '#f59e0b' },
-      andrew_tate: { hex: '#8b5cf6' },
-      kobe: { hex: '#f59e0b' },
-      mike_tyson: { hex: '#f43f5e' },
-      les_brown: { hex: '#fbbf24' },
-      ct_fletcher: { hex: '#22c55e' },
-      eric_thomas: { hex: '#0ea5e9' },
-      tony_robbins: { hex: '#8b5cf6' },
-      jordan_peterson: { hex: '#06b6d4' },
-      joe_rogan: { hex: '#ec4899' },
-      andy_frisella: { hex: '#8b5cf6' },
-      cam_hanes: { hex: '#84cc16' },
-      ross_edgley: { hex: '#f97316' },
-      wim_hof: { hex: '#0ea5e9' },
-      conor_mcgregor: { hex: '#22c55e' },
-      dan_pena: { hex: '#8b5cf6' },
-      grant_cardone: { hex: '#f97316' },
-      alex_hormozi: { hex: '#06b6d4' }
-    };
-    return themes[speaker] || { hex: '#ef4444' };
-  }
-
   function animateQuoteIndicator(speaker) {
     const card = document.querySelector(`[data-speaker="${speaker}"]`);
     if (!card) return;
@@ -1910,9 +1858,8 @@ function formatFocusTime(minutes) {
 
     indicator.classList.add('active-glow');
     
-    const theme = getSpeakerTheme(speaker);
     indicator.innerHTML = `
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" style="color:${theme.hex}">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" style="color:${SPEAKER_COLOR}">
         <path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/>
       </svg>
     `;
@@ -1927,53 +1874,15 @@ function formatFocusTime(minutes) {
 
     indicator.classList.remove('active-glow');
     
-    const theme = getSpeakerTheme(speaker);
     indicator.innerHTML = `
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" style="color:${theme.hex}">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" style="color:${SPEAKER_COLOR}">
         <path d="M21 15a4 4 0 0 1-4 4H7l-4 4V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>
       </svg>
     `;
   }
 
-  function initializeSpeakerColors() {
-    const speakerCards = document.querySelectorAll('[data-speaker]');
-    speakerCards.forEach(card => {
-      const speaker = card.dataset.speaker;
-      const indicator = card.querySelector('.quote-indicator');
-      if (indicator && speaker) {
-        const theme = getSpeakerTheme(speaker);
-        const svg = indicator.querySelector('svg');
-        if (svg) {
-          svg.style.color = theme.hex;
-        }
-      }
-    });
-  }
-
   function getSpeakerName(speaker) {
-    const names = {
-      goggins: "David Goggins",
-      jocko: "Jocko Willink",
-      gary: "Gary Vaynerchuk",
-      andrew_tate: "Andrew Tate",
-      kobe: "Kobe Bryant",
-      mike_tyson: "Mike Tyson",
-      les_brown: "Les Brown",
-      ct_fletcher: "CT Fletcher",
-      eric_thomas: "Eric Thomas",
-      tony_robbins: "Tony Robbins",
-      jordan_peterson: "Jordan Peterson",
-      joe_rogan: "Joe Rogan",
-      andy_frisella: "Andy Frisella",
-      cam_hanes: "Cam Hanes",
-      ross_edgley: "Ross Edgley",
-      wim_hof: "Wim Hof",
-      conor_mcgregor: "Conor McGregor",
-      dan_pena: "Dan Peña",
-      grant_cardone: "Grant Cardone",
-      alex_hormozi: "Alex Hormozi"
-    };
-    return names[speaker] || speaker;
+    return people.find(p => p.id === speaker)?.name || speaker;
   }
 
   function renderSavedQuotes() {
@@ -2863,8 +2772,6 @@ function startMainTimerCountdown() {
   drawFocusChart();
   console.log('Stats initialized. Current daily activity:', stats.dailyActivity);
   console.log('Current date for tracking:', getTodayString());
-
-  initializeSpeakerColors();
 
   updateStatsUI();
   updateCurrentTime();
