@@ -1,5 +1,5 @@
 // The performances: every word on screen, and Start only when the last words are up.
-import { at, expect, guest, load, saved, tab, test } from './help.js';
+import { at, expect, guest, load, saved, settled, tab, test } from './help.js';
 
 const { EDITS } = await load('src/js/edits.js');
 
@@ -23,7 +23,7 @@ async function open(device, options = {}) {
 }
 const choose = async (p, name) => {
   await p.click(`#who button:text-is("${name}")`);
-  await p.waitForTimeout(700); // the buttons slide into place
+  await settled(p); // the buttons slide into place
 };
 const start = (p) => p.locator('#e-go');
 const ends = (p) => expect(start(p)).toBeVisible({ timeout: 90_000 }); // slow machines need a while
@@ -135,7 +135,7 @@ test('the window changes size in the middle', async ({ device }) => {
   await p.waitForSelector('#e-w span');
   await p.setViewportSize({ width: 844, height: 390 });
   await ends(p);
-  await p.waitForTimeout(600);
+  await settled(p);
   const [play, go, task] = [await box(p, '#q-p'), await box(p, '#e-go'), await box(p, '#e-task')];
   expect(Math.abs(play.x - go.x) + Math.abs(play.y - go.y)).toBeLessThan(1);
   expect(task.y + task.height).toBeLessThanOrEqual(390);
