@@ -185,6 +185,12 @@ export const test = base.extend({
             wrong.push(`console: ${m.text()}`);
         });
         p.on('response', (r) => r.status() >= 400 && !offlineOk && wrong.push(`${r.status()} ${r.url()}`));
+        // the app only logs a code when the database refuses something, so the whole reason is shown here
+        p.on('response', async (r) => {
+          if (r.status() < 400 || !r.url().includes('/documents')) return;
+          const reason = await r.text().catch((problem) => problem.message);
+          console.log(`The database refused (${r.status()}) at ${new Date().toISOString()}: ${reason.replace(/\s+/g, ' ')}`);
+        });
         await p.goto(address);
         if (!opening) await started(p);
         return p;
