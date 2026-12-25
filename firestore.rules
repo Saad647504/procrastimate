@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each person can read and write their own document and nothing else. Everything not named here is closed.
+    match /users/{uid} {
+      function mine() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function number(n) {
+        return n is int && n >= 0;
+      }
+      // the record the app saves, see src/js/record.js
+      function goodRecord(d) {
+        return d is map
+          && d.keys().hasOnly(['v', 'days', 'longest', 'grit', 'goals', 'goalsDone', 'saved', 'devices'])
+          && d.keys().hasAll(['v', 'days', 'longest', 'grit', 'goals', 'goalsDone', 'saved'])
+          && d.v == 2
+          && d.days is map && d.days.size() <= 20000
+          && number(d.longest) && number(d.grit) && number(d.goalsDone)
+          && d.goals is list && d.goals.size() <= 500
+          && d.saved is list && d.saved.size() <= 500
+          && (!('devices' in d) || (d.devices is map && d.devices.size() <= 100));
+      }
+      function goodDocument(doc) {
+        return (!('data' in doc) || goodRecord(doc.data))
+          && (!('name' in doc) || (doc.name is string && doc.name.size() <= 200))
+          && (!('email' in doc) || (doc.email is string && doc.email.size() <= 320));
+      }
+
+      allow read: if mine();
+      allow create: if mine() && goodDocument(request.resource.data);
+      // the old app's stats, and the new record once it is there, can never disappear
+      allow update: if mine() && goodDocument(request.resource.data)
+        && (!('stats' in resource.data) || 'stats' in request.resource.data)
+        && (!('data' in resource.data) || 'data' in request.resource.data);
+      allow delete: if false;
+    }
+  }
+}
