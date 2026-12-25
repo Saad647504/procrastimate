@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import * as h from './help.js';
 import {
+  noInternet,
   accountTotal,
   allSent,
   at,
@@ -35,9 +36,10 @@ async function person(device, options) {
 }
 
 test('sessions finished offline reach the account later, once', async ({ device }) => {
-  const { context, p, uid } = await person(device, { serviceWorkers: 'allow' });
+  const site = await startSite();
+  const { context, p, uid } = await person(device, { serviceWorkers: 'allow', address: site.url });
   await ready(p);
-  await context.setOffline(true);
+  await noInternet({ context }, site, true);
   await finishOne(p);
   await p.reload();
   await at(p, 'focus');
@@ -47,13 +49,14 @@ test('sessions finished offline reach the account later, once', async ({ device 
   await expect(p.locator('#s-w')).toContainText('saved here');
   await p.click('#s-x');
   expect(await accountTotal(uid)).toBe('0/0');
-  await context.setOffline(false);
+  await noInternet({ context }, site, false);
   await allSent(p);
   expect(await accountTotal(uid)).toBe('50/2');
   await p.reload();
   await at(p, 'focus');
   await p.waitForTimeout(1000);
   expect(await accountTotal(uid)).toBe('50/2');
+  await site.close();
 });
 
 test('the account saved it but the answer got lost: still once', async ({ device }) => {
@@ -126,8 +129,11 @@ test('a login that ran out loses nothing', async ({ device }) => {
   await p.evaluate(
     () =>
       new Promise((done) => {
-        const gone = indexedDB.deleteDatabase('firebaseLocalStorageDb');
-        gone.onsuccess = gone.onblocked = gone.onerror = done;
+        indexedDB.open('firebaseLocalStorageDb').onsuccess = ({ target: { result: db } }) => {
+          const all = db.transaction('firebaseLocalStorage', 'readwrite');
+          all.objectStore('firebaseLocalStorage').clear();
+          all.oncomplete = () => (db.close(), done());
+        };
       }),
   );
   await context.setOffline(false);
@@ -171,13 +177,13 @@ test('someone who used the first version gets the new one, and updates after tha
   await p.reload();
   await at(p, 'door');
   await expect(p.locator('meta[name=next-version]')).toHaveCount(1);
-  await context.setOffline(true);
-  await site.close();
+  await noInternet({ context }, site, true);
   await p.reload();
   await at(p, 'door');
   await expect(p.locator('meta[name=next-version]')).toHaveCount(1);
   await p.click('#look');
   await at(p, 'tour');
+  await site.close();
 });
 
 test('someone who has the old background sounds gets the new ones', async ({ device }) => {

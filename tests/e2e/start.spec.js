@@ -69,14 +69,23 @@ test('four slides, once, and guests land on Focus after that', async ({ device }
   expect(asked, 'guests need no Firebase').toEqual([]);
 });
 
-test('from login to a paused session with only the keyboard', async ({ device }) => {
+// Safari on a Mac only goes to buttons with Option + Tab, unless its settings say otherwise.
+// Forwards and then backwards, because Firefox without a window has nothing to go to after the last button.
+const keys = (browserName) => {
+  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+  return [tab, `Shift+${tab}`];
+};
+test('from login to a paused session with only the keyboard', async ({ device, browserName }) => {
+  const BOTH_WAYS = keys(browserName);
   const { page } = await device();
   const p = await page();
   const to = async (selector) => {
-    for (let i = 0; i < 60; i++) {
-      if (await p.evaluate((s) => document.activeElement?.matches(s), selector)) return;
-      await p.keyboard.press('Tab');
-    }
+    await settled(p);
+    for (const key of BOTH_WAYS)
+      for (let i = 0; i < 40; i++) {
+        if (await p.evaluate((s) => document.activeElement?.matches(s), selector)) return;
+        await p.keyboard.press(key);
+      }
     throw Error(`Tab never reaches ${selector}`);
   };
   const press = async (selector) => {
@@ -105,7 +114,8 @@ test('from login to a paused session with only the keyboard', async ({ device })
   await at(p, 'focus');
 });
 
-test('Tab reaches every button and field on every screen, and shows where it is', async ({ device }) => {
+test('Tab reaches every button and field on every screen, and shows where it is', async ({ device, browserName }) => {
+  const BOTH_WAYS = keys(browserName);
   const { page } = await device();
   const p = await page();
   const check = async (name) => {
@@ -120,8 +130,8 @@ test('Tab reaches every button and field on every screen, and shows where it is'
       return usable.length;
     });
     expect(count, name).toBeGreaterThan(0);
-    for (let i = 0; i < count + 8; i++) {
-      await p.keyboard.press('Tab');
+    for (let i = 0; i < 2 * (count + 8); i++) {
+      await p.keyboard.press(BOTH_WAYS[+(i >= count + 8)]);
       await p.evaluate(() => {
         const e = document.activeElement;
         if (!e?.dataset.t) return;

@@ -1,6 +1,7 @@
 // What every browser test shares: a small web server, stand-ins for everything outside, and shortcuts.
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { connect, createServer as createWay } from 'node:net';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test as base, expect } from '@playwright/test';
@@ -20,19 +21,22 @@ const TYPES = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.webp': 'image/webp',
+  '.bin': 'application/octet-stream',
   '.mp3': 'audio/mpeg',
   '.woff2': 'font/woff2',
 };
 
-/* ---------- the site. Only account.js is changed: it goes to the emulator, never to the real project. */
-function toEmulator(code) {
+/* ---------- the site, and its ways to Firebase */
+// Only account.js is changed: it goes to the emulator and to Firebase's files in node_modules.
+function toEmulator(code, ports) {
   const changes = [
     [/projectId: '[^']+'/, "projectId: 'demo-procrastimate'"],
     [/apiKey: '[^']+'/, "apiKey: 'not-a-key'"],
+    [GOOGLE, `http://localhost:${ports.files}`],
     [
       'await fb.auth.authStateReady();',
-      `auth.connectAuthEmulator(fb.auth, 'http://127.0.0.1:9099', { disableWarnings: true });
-       store.connectFirestoreEmulator(fb.db, '127.0.0.1', 8085);
+      `auth.connectAuthEmulator(fb.auth, 'http://127.0.0.1:${ports.login}', { disableWarnings: true });
+       store.connectFirestoreEmulator(fb.db, '127.0.0.1', ${ports.database});
        await fb.auth.authStateReady();`,
     ],
   ];
@@ -43,30 +47,79 @@ function toEmulator(code) {
   }
   return code;
 }
-// `extra` answers some paths itself: { '/sw.js': 'code' }
+const GOOGLE = 'https://www.gstatic.com/firebasejs/10.7.1';
+
+// `extra` answers some paths itself: { '/sw.js': 'code' }. After close() nothing can be reached any more, not
+// even the emulator, because every site has its own ways there. open() brings everything back.
 export async function startSite(extra = {}) {
   const site = { extra };
-  const server = createServer((request, response) => {
+  const ports = {};
+  const pages = createServer((request, response) => {
     const path = decodeURIComponent(request.url.split('?')[0]).replace(/\/$/, '/index.html');
     const file = join(SRC, path);
     const known = site.extra?.[path];
-    if (known === undefined && (site.only || !existsSync(file) || !statSync(file).isFile()))
-      return response.writeHead(404).end();
+    if (known === undefined && (!existsSync(file) || !statSync(file).isFile())) return response.writeHead(404).end();
     response.writeHead(200, { 'Content-Type': TYPES[extname(path)], 'Cache-Control': 'max-age=0' });
     if (known !== undefined) response.end(known);
-    else if (path === '/js/account.js') response.end(toEmulator(readFileSync(file, 'utf8')));
+    else if (path === '/js/account.js') response.end(toEmulator(readFileSync(file, 'utf8'), ports));
     else createReadStream(file).pipe(response);
   });
-  await new Promise((ready) => server.listen(0, ready));
-  site.url = `http://localhost:${server.address().port}/`;
-  site.close = () => new Promise((done) => (server.close(done), server.closeAllConnections()));
+  const files = createServer((request, response) => {
+    const code = readFileSync(join(FIREBASE, request.url.split('/').pop()), 'utf8');
+    response.writeHead(200, { 'Content-Type': 'text/javascript', 'Access-Control-Allow-Origin': '*' });
+    response.end(code.replaceAll(GOOGLE, `http://localhost:${ports.files}`));
+  });
+  const sockets = new Set();
+  const wayTo = (port) =>
+    createWay((from) => {
+      const to = connect(port, '127.0.0.1');
+      for (const [a, b] of [
+        [from, to],
+        [to, from],
+      ]) {
+        sockets.add(a);
+        a.pipe(b);
+        a.on('error', () => b.destroy());
+        a.on('close', () => (sockets.delete(a), b.destroy()));
+      }
+    });
+  const servers = { pages, files, login: wayTo(9099), database: wayTo(8085) };
+  site.open = async () => {
+    for (const [name, server] of Object.entries(servers)) {
+      if (server.listening) continue;
+      await new Promise((ready) => server.listen(ports[name] || 0, ready));
+      ports[name] = server.address().port;
+    }
+  };
+  site.close = async () => {
+    for (const server of Object.values(servers)) {
+      const closed = new Promise((done) => server.close(done));
+      server.closeAllConnections?.();
+      sockets.forEach((s) => s.destroy());
+      await closed;
+    }
+  };
+  await site.open();
+  site.url = `http://localhost:${ports.pages}/`;
   return site;
+}
+
+// What Chrome, Firefox and Safari write in the console about a request that failed.
+const EXPECTED_OFFLINE = /Failed to load|ERR_|RPC_ERROR|Cross-Origin Request Blocked|access control checks/;
+
+// Playwright's own switch for this doesn't work everywhere: in Firefox and WebKit it also blocks pages that
+// the app itself has saved.
+export async function noInternet({ context }, site, off) {
+  if (off) return site.close();
+  await site.open();
+  for (const p of context.pages()) await p.evaluate(() => dispatchEvent(new Event('online')));
 }
 
 /* ---------- a browser of its own, like another person or another device */
 // Anything wrong in it fails the test: errors in the console, failed requests, or a request to the outside.
 // options: opening = play it, brain = draw it, offlineOk = failed requests are expected, coach = (route) => ...
 export const test = base.extend({
+  noWebGL: [false, { option: true }], // Chrome with WebGL2 turned off, see playwright.config.js
   site: [
     async ({}, use) => {
       const site = await startSite();
@@ -75,11 +128,11 @@ export const test = base.extend({
     },
     { scope: 'worker' },
   ],
-  device: async ({ browser, site, contextOptions, viewport, isMobile, hasTouch }, use) => {
+  device: async ({ browser, site, contextOptions, viewport, isMobile, hasTouch, noWebGL: off }, use) => {
     const contexts = [];
     const wrong = [];
     await use(async (options = {}) => {
-      const { opening, brain, offlineOk, coach, setup, address = site.url, ...rest } = options;
+      const { opening, brain, offlineOk, coach, setup, noWebGL = off, address = site.url, ...rest } = options;
       const context = await browser.newContext({
         ...contextOptions,
         ...{ viewport, isMobile, hasTouch, serviceWorkers: 'block' },
@@ -87,46 +140,48 @@ export const test = base.extend({
       });
       contexts.push(context);
       const asked = []; // files of Firebase that were loaded
+      context.on('request', (r) => /\/firebase-[\w-]+\.js/.test(r.url()) && asked.push(r.url()));
       await context.route(
         (url) => !['localhost', '127.0.0.1'].includes(url.hostname),
         (route) => {
           const url = new URL(route.request().url());
-          if (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) {
-            asked.push(url.pathname);
-            return route.fulfill({
-              path: join(FIREBASE, url.pathname.split('/').pop()),
-              contentType: 'text/javascript',
-              headers: { 'Access-Control-Allow-Origin': '*' },
-            });
-          }
           if (url.hostname.endsWith('workers.dev') && coach) return coach(route);
           wrong.push(`asked the outside: ${url.href}`);
           return route.abort();
         },
       );
       await context.addInitScript(
-        ({ opening, brain }) => {
+        ({ opening, brain, noWebGL }) => {
           // already seen today, so most tests start at once
           if (!opening && !localStorage.getItem('pm:settings')) {
             const day = new Date().toLocaleDateString('en-CA');
             localStorage.setItem('pm:settings', JSON.stringify({ opening: day }));
           }
+          if (noWebGL) {
+            const get = HTMLCanvasElement.prototype.getContext;
+            HTMLCanvasElement.prototype.getContext = function (kind, ...more) {
+              return kind === 'webgl2' ? null : get.call(this, kind, ...more);
+            };
+            return;
+          }
           if (brain) return;
           // drawing the brain without a graphics chip is slow, and the app works without it
           const get = HTMLCanvasElement.prototype.getContext;
           HTMLCanvasElement.prototype.getContext = function (kind, ...more) {
-            return kind === 'webgl2' ? null : get.call(this, kind, ...more);
+            return this.id === 'gl' ? null : get.call(this, kind, ...more);
           };
         },
-        { opening, brain },
+        { opening, brain, noWebGL },
       );
       if (setup) await context.addInitScript(setup);
       const page = async () => {
         const p = await context.newPage();
-        p.on('pageerror', (e) => wrong.push(`error: ${e.message}`));
+        p.on('pageerror', (e) => {
+          if (!(offlineOk && EXPECTED_OFFLINE.test(e.message))) wrong.push(`error: ${e.message}`);
+        });
         p.on('dialog', (d) => (wrong.push(`browser dialog: ${d.message()}`), d.dismiss()));
         p.on('console', (m) => {
-          if (m.type() === 'error' && !(offlineOk && /Failed to load|ERR_|RPC_ERROR/.test(m.text())))
+          if (m.type() === 'error' && !(offlineOk && EXPECTED_OFFLINE.test(m.text())))
             wrong.push(`console: ${m.text()}`);
         });
         p.on('response', (r) => r.status() >= 400 && !offlineOk && wrong.push(`${r.status()} ${r.url()}`));

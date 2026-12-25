@@ -9,6 +9,7 @@
   "scripts": {
     "unit": "node --test unit/*.test.js",
     "e2e": "playwright test",
+    "e2e:chrome": "playwright test --project chrome-computer --project chrome-phone",
     "test": "npm run unit && npm run e2e"
   },
   "devDependencies": {
