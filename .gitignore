@@ -23,6 +23,7 @@ Thumbs.db
 
 # Environment
 .env
+.dev.vars
 *.log
 
 # Keep only www folder contents
