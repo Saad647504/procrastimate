@@ -78,6 +78,39 @@ test('without WebGL2 a performance and the drop are drawn too', async ({ device 
   await expect.poll(async () => (await colors(p)).light).toBeGreaterThan(0.3);
 });
 
+test('without WebGL2 no light piles up at the edges when the brain swells with the sound', async ({ device }) => {
+  const d = await device({ noWebGL: true, viewport: SMALL });
+  const p = await d.page();
+  const brightest = await p.evaluate(async () => {
+    const { flatBrain } = await import('/js/brain2d.js');
+    const cv = Object.assign(document.createElement('canvas'), { width: 640, height: 400 });
+    const draw = await flatBrain(cv);
+    const far = [];
+    // the middle of the brain is above, below, left and right of the screen
+    for (const [x, y] of [[320, -300], [320, 700], [-300, 200], [940, 200]]) {
+      const pose = { x, y, s: 2600, lx: -0.5, ly: -0.6, r: 0, p: 0.5, d: 1, b: 0.6, k: 0, v: 1, e: 0.5, z: -9 };
+      for (let i = 0; i < 40; i++) draw({ ...pose, burst: 0, wave: -9, grow: 1.5, t: 1 + i * 0.04, cleared: !i });
+      const copy = Object.assign(document.createElement('canvas'), { width: 640, height: 400 });
+      const c = copy.getContext('2d', { willReadFrequently: true });
+      c.drawImage(cv, 0, 0);
+      const mean = (...area) => {
+        const { data } = c.getImageData(...area);
+        return data.reduce((sum, value, i) => (i % 4 === 3 ? sum : sum + value), 0) / (data.length * 0.75);
+      };
+      // the outermost two pixels against the ones just inside
+      const sides = [
+        [[0, 0, 640, 2], [0, 8, 640, 2]],
+        [[0, 398, 640, 2], [0, 390, 640, 2]],
+        [[0, 0, 2, 400], [8, 0, 2, 400]],
+        [[638, 0, 2, 400], [630, 0, 2, 400]],
+      ];
+      far.push(...sides.map(([edge, inside]) => mean(...edge) - mean(...inside)));
+    }
+    return Math.max(...far);
+  });
+  expect(brightest).toBeLessThan(12);
+});
+
 const hook = (then) => `
   const get = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (kind, ...more) {

@@ -604,6 +604,9 @@ export async function flatBrain(cv) {
     const swell = 1 + o.v * 0.012;
     g.imageSmoothingQuality = 'high';
     plain(g);
+    // It swells from the middle of the brain. If that is off screen, the picture moves away from an edge, and
+    // without something under it the light of every frame would add up there.
+    if (swell > 1 && (o.x < 0 || o.y < 0 || o.x > cv.width || o.y > cv.height)) g.drawImage(base, 0, 0);
     g.setTransform(swell, 0, 0, swell, o.x * (1 - swell), o.y * (1 - swell));
     g.drawImage(base, 0, 0);
     if (box && glowed) {
