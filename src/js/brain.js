@@ -116,8 +116,10 @@ void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),b=(px-C)/S;
     if (mv < 2e-5 && ++n % 2) return;
     last = now;
     if (document.visibilityState === 'visible' && raw < 400 && q > 0.5) {
-      slow = raw > 34 && mv > 2e-5 ? slow + 1 : Math.max(0, slow - 0.5);
-      if (slow > (left ? 5 : 24)) {
+      if (!left) slow = raw > 34 && mv > 2e-5 ? slow + 1 : Math.max(0, slow - 0.5);
+      // without WebGL2 a computer is often slow, so this notices sooner. The drop is short and doesn't count.
+      else if (!g.burst) slow = raw > 34 && mv > 2e-5 ? slow + (raw > 70 ? 6 : 2) : Math.max(0, slow - 1);
+      if (slow > 24) {
         q *= 0.8;
         slow = 0;
         size();
@@ -129,6 +131,8 @@ void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),b=(px-C)/S;
         x: cam.x * dpr + l.x * 14 * dpr,
         y: y * dpr + l.y * 10 * dpr,
         s: cam.s * dpr,
+        lx: l.x,
+        ly: l.y,
         r: cam.r,
         p: cam.p * 1.04,
         d: cam.d,

@@ -57,7 +57,7 @@ await page.evaluate(async () => {
       swap(noGrain, 'void main(){', 'vec4 D1=vec4(0),D2=vec4(0);uniform float Y;void main(){'),
       ' col=(mix(dk,rd,on)',
       ' float o16=floor(F*65535.+.5);D1=vec4(floor(o16/256.)/255.,mod(o16,256.)/255.,a,1);' +
-        'D2=vec4(fract(atan(n2.y,n2.x)/6.2831853+1.),pow(1.-nz,2.1)*(.18+.82*a),0,1);col=(mix(dk,rd,on)',
+        'D2=vec4(fract(atan(n2.y,n2.x)/6.2831853+1.),length(n2),0,1);col=(mix(dk,rd,on)',
     ),
     'o=vec4(col,1);',
     'o=Y<.5?D1:D2;',
