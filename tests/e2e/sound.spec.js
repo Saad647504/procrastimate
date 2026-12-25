@@ -21,7 +21,7 @@ test('both fonts are the app’s own', async ({ device }) => {
     await document.fonts.ready;
     return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, ''));
   });
-  expect([...new Set(fonts)].sort()).toEqual(['Cond', 'Sans']);
+  expect([...new Set(fonts)].sort()).toEqual(['Cond', 'Sofia']);
 });
 
 test('rain, focus music and a performance are played', async ({ device }) => {

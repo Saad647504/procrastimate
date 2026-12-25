@@ -9,8 +9,11 @@ const drawn = (p) => expect(p.locator('#gl')).toHaveClass(/on/, { timeout: 30_00
 const colors = (p) =>
   p.evaluate(async () => {
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const cv = document.querySelector('#gl');
-    const { data } = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
+    // from a small copy, so the test never changes how the app's own canvas is drawn
+    const copy = Object.assign(document.createElement('canvas'), { width: 320, height: 200 });
+    const c = copy.getContext('2d', { willReadFrequently: true });
+    c.drawImage(document.querySelector('#gl'), 0, 0, 320, 200);
+    const { data } = c.getImageData(0, 0, 320, 200);
     let red = 0;
     let light = 0;
     for (let i = 0; i < data.length; i += 4) {

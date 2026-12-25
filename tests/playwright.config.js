@@ -8,7 +8,7 @@ const BROWSERS = {
   chrome: {
     browserName: 'chromium',
     channel: 'chrome', // the Chrome that is installed, also on GitHub's machines
-    launchOptions: { args: ['--mute-audio', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
+    launchOptions: { args: ['--mute-audio', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-accelerated-2d-canvas'] },
   },
   firefox: {
     browserName: 'firefox',
