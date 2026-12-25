@@ -28,3 +28,8 @@ Thumbs.db
 
 # Keep only www folder contents
 
+
+# Tests
+tests/firestore.rules
+tests/test-results/
+tests/playwright-report/

@@ -1,0 +1,19 @@
+{
+  "name": "procrastimate-tests",
+  "description": "Only for testing. The app itself has no packages and no build step.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "unit": "node --test unit/*.test.js",
+    "e2e": "playwright test",
+    "test": "npm run unit && npm run e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "firebase": "^10.7.1",
+    "firebase-tools": "^13.35.1"
+  }
+}
