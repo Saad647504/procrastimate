@@ -1,8 +1,10 @@
 import { copyFileSync } from 'node:fs';
 import { defineConfig } from '@playwright/test';
 
-// The emulator only reads rules from its own folder.
-copyFileSync(new URL('../firestore.rules', import.meta.url), new URL('firestore.rules', import.meta.url));
+// The emulator only reads rules from its own folder. Every worker loads this file again, but only the main process may
+// copy, before the emulator starts: the emulator watches its rules, and could read them while they are still empty.
+if (process.env.TEST_WORKER_INDEX === undefined)
+  copyFileSync(new URL('../firestore.rules', import.meta.url), new URL('firestore.rules', import.meta.url));
 
 const BROWSERS = {
   chrome: {
@@ -36,7 +38,6 @@ const projects = Object.entries(BROWSERS).flatMap(([name, use]) => [
 
 export default defineConfig({
   testDir: 'e2e',
-  globalSetup: './ready.js',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   workers: process.env.CI ? 2 : 3,
