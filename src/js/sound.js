@@ -84,7 +84,7 @@ export const sound = {
     if (!on || !ctx || this.mute) return quiet();
     try {
       const [a, b] = await Promise.all([load(`assets/edit/${e.id}.mp3`), load(`assets/edit/${e.song}-loop.mp3`)]);
-      if (me.dead || talk !== me) return;
+      if (me.dead || me.lost || talk !== me) return;
       const g = ctx.createGain(),
         r = node(b, 0, g),
         t0 = ctx.currentTime + 0.06,
@@ -109,9 +109,25 @@ export const sound = {
       if (talk === me) quiet(); // no sound? the words still play
     }
   },
-  // seconds since the build began
+  // Seconds since the edit began. If the files hang or the browser freezes the sound, the edit goes on
+  // silently from where it was, so it always reaches its end.
   clock() {
-    return talk ? Math.max(-1, (talk.own ? ctx.currentTime : performance.now() / 1000) - talk.t0) : -1;
+    if (!talk) return -1;
+    const me = talk,
+      now = performance.now() / 1000,
+      t = Math.max(-1, (me.own ? ctx.currentTime : now) - me.t0);
+    // small steps only, so time in a hidden tab doesn't count as stuck
+    me.stuck = t === me.last ? me.stuck + Math.min(0.1, now - me.seen) : 0;
+    me.last = t;
+    me.seen = now;
+    if (me.stuck > (me.own ? 1.5 : 5)) {
+      me.stop?.();
+      me.stop = null;
+      me.own = false;
+      me.lost = true;
+      me.t0 = now - Math.max(0, t);
+    }
+    return t;
   },
   // lands the moment it is called: no waiting for the next beat
   async drop(e) {
