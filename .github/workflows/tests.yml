@@ -50,6 +50,16 @@ jobs:
       - run: npm ci
       - if: matrix.browser == 'firefox' || matrix.browser == 'webkit' # Chrome is already there
         run: npx playwright install --with-deps ${{ matrix.browser }}
+      # These machines have no sound card, and Firefox's sound never runs without one. This one plays to nobody.
+      - if: matrix.browser == 'firefox'
+        name: Virtual sound card
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=nobody
+          pactl set-default-sink nobody
+          pactl info | grep 'Default Sink: nobody'
       - name: Browser tests
         run: >
           npm run e2e -- --shard=${{ matrix.part }}/4
