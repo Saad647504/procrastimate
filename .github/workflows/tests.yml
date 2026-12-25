@@ -1,0 +1,41 @@
+name: Tests
+
+on: push
+
+# Reads the code and nothing else. No secrets: accounts run in Firebase's emulator, the coach has a stand-in.
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - uses: actions/setup-java@v6 # for the emulator
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Unit tests, on Toronto time
+        run: npm run unit
+        env:
+          TZ: America/Toronto
+      - name: Browser tests
+        run: npm run e2e
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: what-went-wrong
+          path: tests/test-results
+          retention-days: 7
