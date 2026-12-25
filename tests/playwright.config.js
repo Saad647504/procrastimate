@@ -36,6 +36,7 @@ const projects = Object.entries(BROWSERS).flatMap(([name, use]) => [
 
 export default defineConfig({
   testDir: 'e2e',
+  globalSetup: './ready.js',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   workers: process.env.CI ? 2 : 3,
