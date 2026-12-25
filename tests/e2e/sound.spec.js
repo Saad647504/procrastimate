@@ -148,15 +148,17 @@ test('on an iPhone, a sound that is asked for while the sound wakes up is played
   await p.tap('#quick');
   await at(p, 'session');
   await settled(p);
+  const awake = (from, to) =>
+    p.evaluate(([a, b]) => window.started.filter(([s]) => s > a && s < b).map(([, state]) => state), [from, to]);
   await p.tap('#snd [data-s=rain]');
+  // WebKit can note a sound of the old page in the new one, so nothing may be on its way during the refresh
+  await expect.poll(() => awake(61.5, 62.5)).toHaveLength(1);
   await p.reload();
   await at(p, 'session');
   await settled(p);
   expect(await state(p)).toBe('');
   await p.tap('#pause'); // the very first tap: its own effect, and the rain that was still chosen
   expect(await type(p)).toBe('playback');
-  const awake = (from, to) =>
-    p.evaluate(([a, b]) => window.started.filter(([s]) => s > a && s < b).map(([, state]) => state), [from, to]);
   await expect.poll(() => awake(0, 5)).toEqual(['running']);
   await expect.poll(() => awake(61.5, 62.5)).toHaveLength(1);
   expect(await state(p)).toBe('running');
