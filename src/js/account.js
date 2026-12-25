@@ -23,11 +23,25 @@ function firebase() {
   return loading;
 }
 async function load() {
-  const [app, auth, store] = await Promise.all(
-    ['app', 'auth', 'firestore-lite'].map((name) => import(`${VERSION}/firebase-${name}.js`)),
+  const files = ['app', 'auth', 'firestore-lite'].map((name) => `${VERSION}/firebase-${name}.js`);
+  // Firefox never tries an import again after it failed once. So first see if the files can be reached.
+  await Promise.all(
+    files.map(async (file) => {
+      const answer = await fetch(file);
+      if (!answer.ok) throw Error(`${answer.status} ${file}`);
+      await answer.blob();
+    }),
   );
+  const [app, auth, store] = await Promise.all(files.map((file) => import(file)));
   const it = app.initializeApp(CONFIG);
-  const fb = { ...auth, ...store, auth: auth.getAuth(it), db: store.getFirestore(it) };
+  // The same places to stay signed in as getAuth(), but without its pop-up part: this app has no pop-ups,
+  // and in Safari that part loads another script from Google.
+  const persistence = [
+    auth.indexedDBLocalPersistence,
+    auth.browserLocalPersistence,
+    auth.browserSessionPersistence,
+  ];
+  const fb = { ...auth, ...store, auth: auth.initializeAuth(it, { persistence }), db: store.getFirestore(it) };
   await fb.auth.authStateReady();
   try {
     if (localStorage.getItem(LEFT)) {
