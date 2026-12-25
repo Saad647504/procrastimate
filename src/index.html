@@ -43,35 +43,8 @@
 
 <body class="bg-gradient-to-br from-gray-900 via-black to-gray-800 text-white font-sans min-h-screen">
   
-  <!-- intro screen -->
-  <div id="intro-screen" class="fixed inset-0 bg-black z-[10000] flex items-center justify-center overflow-hidden">
-    <div class="particles"></div>
-    <div class="brain-container relative">
-      <div class="electric-ring ring-1"></div>
-      <div class="electric-ring ring-2"></div>
-      <div class="electric-ring ring-3"></div>
-      <img src="assets/reshot-icon-brain-SYKDAZJRUC.svg" 
-           alt="ProcrastiMate Brain" 
-           class="w-32 h-32 brain-intro-icon relative z-10" />
-      <svg class="lightning bolt-1" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <path d="M20,5 L35,35 L25,35 L40,60" stroke="#ff4433" stroke-width="2" fill="none"/>
-      </svg>
-      <svg class="lightning bolt-2" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <path d="M60,5 L45,35 L55,35 L40,60" stroke="#ff6655" stroke-width="2" fill="none"/>
-      </svg>
-      <div class="energy-particle p1"></div>
-      <div class="energy-particle p2"></div>
-      <div class="energy-particle p3"></div>
-      <div class="energy-particle p4"></div>
-    </div>
-    <div class="absolute bottom-20 text-center">
-      <p class="text-red-500 font-bold text-sm tracking-widest loading-text">INITIALIZING BEAST MODE</p>
-      <div class="loading-bar mt-2"></div>
-    </div>
-  </div>
-
   <!-- auth screen -->
-  <div id="auth-screen" class="fixed inset-0 bg-gradient-to-br from-gray-900 via-black to-gray-800 z-[9999] hidden">
+  <div id="auth-screen" class="fixed inset-0 bg-gradient-to-br from-gray-900 via-black to-gray-800 z-[9999] hidden transition-opacity duration-500 ease-in-out opacity-0">
     <div class="auth-container w-full h-full flex items-center justify-center">
       
       <!-- login -->
@@ -143,10 +116,6 @@
 
           <!-- slide 1 -->
           <div style="width: 25%; height: 100%; position: relative; flex-shrink: 0;">
-            <div class="absolute inset-0">
-              <img src="assets/roman-denisenko-OAx0oQ8I5a0-unsplash.jpg" alt="Focus" class="w-full h-full object-cover">
-              <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/50 to-black/20"></div>
-            </div>
             <div class="relative z-10 h-full flex flex-col justify-between p-8 pt-20">
               <div>
                 <h1 class="text-3xl md:text-4xl font-bold text-white mb-3">
@@ -161,10 +130,6 @@
 
           <!-- slide 2 -->
           <div style="width: 25%; height: 100%; position: relative; flex-shrink: 0;">
-            <div class="absolute inset-0">
-              <img src="assets/eduardo-cano-photo-co-9xL_8KCEQqE-unsplash.jpg" alt="Motivation" class="w-full h-full object-cover">
-              <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/50 to-black/20"></div>
-            </div>
             <div class="relative z-10 h-full flex flex-col justify-between p-8 pt-20">
               <div>
                 <h1 class="text-3xl md:text-4xl font-bold text-white mb-3">
@@ -179,11 +144,6 @@
 
           <!-- slide 3: stats -->
           <div style="width: 25%; height: 100%; position: relative; flex-shrink: 0;">
-            <!-- bg image -->
-            <div class="absolute inset-0">
-              <img src="assets/full-shot-woman-jumping.jpg" alt="Stats" class="w-full h-full object-cover">
-              <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/50 to-black/20"></div>
-            </div>
             <div class="relative z-10 h-full flex flex-col justify-between p-8 pt-20">
               <div>
                 <h1 class="text-3xl md:text-4xl font-bold text-white mb-3">
@@ -198,11 +158,6 @@
 
           <!-- slide 4: coach -->
           <div style="width: 25%; height: 100%; position: relative; flex-shrink: 0;">
-            <!-- bg image -->
-            <div class="absolute inset-0">
-              <img src="assets/nathan-dumlao-NXMZxygMw8o-unsplash.jpg" alt="Coach" class="w-full h-full object-cover">
-              <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/50 to-black/20"></div>
-            </div>
             <div class="relative z-10 h-full flex flex-col justify-between p-8 pt-20">
               <div>
                 <h1 class="text-3xl md:text-4xl font-bold text-white mb-3">
@@ -236,7 +191,7 @@
   </div>
 
   <!-- main app wrapper -->
-  <div id="main-app" class="hidden">
+  <div id="main-app" class="hidden transition-opacity duration-500 ease-in-out opacity-0">
     <div class="bg-gradient-to-br from-gray-900 via-black to-gray-800 min-h-screen">
       
       <!-- header -->
@@ -271,11 +226,7 @@
       <div class="mb-8">
         <div class="flex justify-between gap-4 px-8">
 
-          <div class="relative rounded-2xl p-6 w-[170px] h-[140px] flex-shrink-0 hover-lift cursor-pointer overflow-hidden">
-            <img src="assets/pexels-ezz7-638791.jpg" 
-                 alt="Focused athlete" 
-                 class="absolute inset-0 w-full h-full object-cover object-center z-0 opacity-70">
-            <div class="absolute inset-0 bg-black/60 z-10"></div>
+          <div class="relative glass-card rounded-2xl p-6 w-[170px] h-[140px] flex-shrink-0 hover-lift cursor-pointer overflow-hidden">
             <div class="relative z-20">
               <div class="text-sm font-semibold text-red-500 uppercase tracking-wide mb-3">Focus Streak</div>
               <div class="text-3xl font-bold mb-2 progress-streak">7</div>
@@ -283,11 +234,7 @@
             </div>
           </div>
 
-          <div class="relative rounded-2xl p-6 w-[170px] h-[140px] flex-shrink-0 hover-lift cursor-pointer overflow-hidden">
-            <img src="assets/pexels-jakubzerdzicki-33266833.jpg" 
-                 alt="Notebook with today's tasks" 
-                 class="absolute inset-0 w-full h-full object-cover object-center z-0 opacity-70">
-            <div class="absolute inset-0 bg-black/60 z-10"></div>
+          <div class="relative glass-card rounded-2xl p-6 w-[170px] h-[140px] flex-shrink-0 hover-lift cursor-pointer overflow-hidden">
             <div class="relative z-20">
               <div class="text-sm font-semibold text-red-500 uppercase tracking-wide mb-3">Tasks Crushed</div>
               <div class="text-3xl font-bold mb-2 progress-tasks">23</div>
@@ -339,10 +286,8 @@
 
         <!-- lock in card -->
         <div class="space-y-4 mb-8" style="margin-top: 1rem;">
-          <div class="relative rounded-2xl overflow-hidden shadow-lg cursor-pointer group min-h-[150px] flex items-end hover-lift transition-all"
-               id="lock-in-card"
-               style="background-image: url('./assets/pexels-olly-3756042.jpg'); background-size: cover; background-position: center;">
-            <div class="absolute inset-0 bg-black/50"></div> <!-- overlay -->
+          <div class="relative glass-card rounded-2xl overflow-hidden shadow-lg cursor-pointer group min-h-[150px] flex items-end hover-lift transition-all"
+               id="lock-in-card">
             <div class="absolute top-4 left-4 z-10">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                    fill="none" stroke-width="1.5" stroke="currentColor" class="w-7 h-7 text-white">
@@ -360,10 +305,8 @@
           </div>
 
           <!-- tough love card -->
-          <div class="relative rounded-2xl overflow-hidden shadow-lg cursor-pointer group min-h-[150px] flex items-end hover-lift transition-all"
-               id="tough-love-card"
-               style="background-image: url('./assets/pexels-lara-jameson-8898633.jpg'); background-size: cover; background-position: center;">
-            <div class="absolute inset-0 bg-black/50"></div>
+          <div class="relative glass-card rounded-2xl overflow-hidden shadow-lg cursor-pointer group min-h-[150px] flex items-end hover-lift transition-all"
+               id="tough-love-card">
             <div class="absolute top-4 left-4 z-10">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                    fill="none" stroke-width="1.5" stroke="currentColor" class="w-7 h-7 text-white">

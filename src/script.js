@@ -16,44 +16,6 @@ const db = firebase.firestore();
 
 let currentUser = null;
 
-// intro animation
-window.addEventListener('load', () => {
-  const introScreen = document.getElementById('intro-screen');
-  const authScreen = document.getElementById('auth-screen');
-  const mainApp = document.getElementById('main-app');
-
-  introScreen.classList.add('transition-all', 'duration-[800ms]', 'ease-in-out');
-  authScreen.classList.add('transition-opacity', 'duration-500', 'ease-in-out', 'opacity-0');
-  mainApp.classList.add('transition-opacity', 'duration-500', 'ease-in-out', 'opacity-0');
-
-  setTimeout(() => {
-    introScreen.classList.add('translate-y-full');
-    
-    setTimeout(() => {
-      introScreen.classList.add('hidden');
-    }, 800);
-  }, 2000);
-});
-
-// preload images
-const onboardingImages = [
-  'assets/roman-denisenko-OAx0oQ8I5a0-unsplash.jpg',
-  'assets/eduardo-cano-photo-co-9xL_8KCEQqE-unsplash.jpg',
-  'assets/full-shot-woman-jumping.jpg',
-  'assets/nathan-dumlao-NXMZxygMw8o-unsplash.jpg'
-];
-
-onboardingImages.forEach(src => {
-  const img = new Image();
-  img.src = src;
-});
-
-const slide4Img = new Image();
-slide4Img.src = 'assets/nathan-dumlao-NXMZxygMw8o-unsplash.jpg';
-slide4Img.onload = () => {
-  console.log('Slide 4 image preloaded');
-};
-
 document.addEventListener('DOMContentLoaded', function() {
   document.addEventListener('touchstart', unlockMobileAudio, { once: true });
   document.addEventListener('touchend', unlockMobileAudio, { once: true });
@@ -583,14 +545,9 @@ function unlockMobileAudio() {
 
   function showMainApp() {
     const authScreen = document.getElementById('auth-screen');
-    const introScreen = document.getElementById('intro-screen');
     
     // Check if this is a new user
     const isNewUser = !localStorage.getItem('returningUser');
-    
-    if (introScreen && introScreen.style.display !== 'none') {
-      introScreen.style.display = 'none';
-    }
     
     if (authScreen && authScreen.style.display !== 'none') {
       authScreen.style.transition = 'opacity 0.5s, transform 0.5s';
