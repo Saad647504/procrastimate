@@ -1,5 +1,5 @@
 // The opening, the login screen, the slides, and the app without a mouse, without movement or on a small screen.
-import { at, expect, guest, saved, tab, test } from './help.js';
+import { at, expect, guest, saved, settled, tab, test } from './help.js';
 
 test('the opening plays once a day, and the brain is drawn', async ({ device }) => {
   test.slow();
@@ -109,6 +109,7 @@ test('Tab reaches every button and field on every screen, and shows where it is'
   const { page } = await device();
   const p = await page();
   const check = async (name) => {
+    await settled(p);
     const count = await p.evaluate(() => {
       document.querySelectorAll('[data-t]').forEach((e) => delete e.dataset.t);
       document.activeElement?.blur();

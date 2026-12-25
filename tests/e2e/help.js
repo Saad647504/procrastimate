@@ -142,13 +142,12 @@ export const test = base.extend({
 });
 
 /* ---------- shortcuts */
-// Screens slide in, and a press on something that is still moving can miss it.
+// Screens slide in and the menu fades out. A press on something that is still moving can miss it.
 export const settled = (p) =>
   p.waitForFunction(() =>
-    document.getAnimations().every((a) => {
-      const inside = document.querySelector('main').contains(a.effect.target);
-      return !inside || a.playState === 'finished' || a.effect.getTiming().iterations === Infinity;
-    }),
+    document
+      .getAnimations()
+      .every((a) => a.playState === 'finished' || a.effect.getTiming().iterations === Infinity),
   );
 export const started = async (p) => {
   await p.waitForFunction(() => document.body.dataset.at !== 'intro');
