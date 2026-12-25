@@ -9,7 +9,7 @@ import { progress } from './timer.js';
 
 let who = null; // whose lines are showing
 let line = 0;
-let edit = null; // the performance that is on, if any: { plan, cut, cutAt, shown, frame, below }
+let edit = null; // the performance that is on, if any: { plan, cut, cutAt, shown, frame, below, ready, timer }
 
 const startLabel = () => (view.session ? 'Back to your session' : `Start ${view.mins} min`);
 
@@ -44,7 +44,8 @@ function labels() {
   $('#q-m').textContent = mute ? 'Unmute' : 'Mute';
   if (edit) {
     $('#e-go').textContent = startLabel();
-    $('#e-more').hidden = edit.cut !== 'hold' || !!view.session;
+    $('#e-go').hidden = !edit.ready;
+    $('#e-more').hidden = !edit.ready || !!view.session;
   }
 }
 
@@ -72,7 +73,7 @@ export function openMotivation() {
 /* ---------- the performance */
 function play() {
   if (edit) return;
-  edit = { plan: plan(who), cut: -1, cutAt: performance.now(), shown: null, frame: 0 };
+  edit = { plan: plan(who), cut: -1, cutAt: performance.now(), shown: null, frame: 0, ready: false };
   view.editPose = pose;
   place();
   $('#e-task').value = $('#task').value;
@@ -81,14 +82,14 @@ function play() {
   $('#edit').hidden = false;
   document.body.classList.add('ed');
   labels();
-  $('#e-go').focus({ preventScroll: true });
+  $('#edit').focus({ preventScroll: true }); // not a button, so Enter and Space do nothing yet
   if (still.matches) return hold();
   sound.edit(edit.plan);
   edit.frame = requestAnimationFrame(run);
 }
 
-// Start sits exactly where Play was, so it never moves under a finger. Play keeps its place in the
-// layout while it is hidden, so this can be asked again after the window changes.
+// Start will appear exactly where Play was. Play keeps its place in the layout while it is hidden,
+// so this can be asked again after the window changes.
 function place() {
   const b = $('#q-p').getBoundingClientRect();
   Object.assign($('#e-go').style, {
@@ -138,18 +139,26 @@ function run() {
   show(edit.plan.cuts[now].text, false);
   replay($('#e-w'), 'hit');
 }
-// The talking is over. The last words stay up and the music rolls until the person decides.
+// The talking is over. The last words land, and once they stand still the task and Start appear
+// together. The music rolls until the person decides.
 function hold() {
   edit.cut = 'hold';
   edit.cutAt = performance.now();
   show(edit.plan.last, true);
   replay($('#e-w'), 'hit');
+  if (still.matches) return offerStart();
+  edit.timer = setTimeout(offerStart, 300);
+}
+function offerStart() {
+  edit.ready = true;
   labels();
+  $('#e-go').focus({ preventScroll: true }); // not the text field: that would open a phone's keyboard
 }
 
 export function closeEdit() {
   if (!edit) return;
   cancelAnimationFrame(edit.frame);
+  clearTimeout(edit.timer);
   edit = null;
   view.editPose = null;
   $('#edit').hidden = true;
@@ -158,12 +167,11 @@ export function closeEdit() {
 }
 
 function start() {
-  if (!edit) return;
+  if (!edit?.ready) return;
   const p = edit.plan;
   const task = taskName();
-  const words = p.slam || (edit.cut === 'hold' ? p.last : task);
   closeEdit();
-  if (!still.matches) slam(words);
+  if (!still.matches) slam(p.slam || p.last);
   view.session ? go('session') : begin(task, view.mins, true);
   sound.drop(p); // on the press itself, with the clock already running
 }
@@ -260,6 +268,10 @@ export function setupMotivation() {
     toast('Saved. Find it in Stats.');
   };
   $('#e-go').onclick = start;
+  // a key that was already held down when Start appeared doesn't press it
+  $('#e-go').onkeydown = (e) => {
+    if (e.repeat) e.preventDefault();
+  };
   $('#e-task').oninput = () => ($('#task').value = $('#e-task').value);
   $('#e-task').onkeydown = (e) => {
     if (e.key !== 'Enter') return;

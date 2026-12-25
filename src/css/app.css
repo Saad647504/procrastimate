@@ -1222,13 +1222,25 @@ dialog h2 {
     opacity: 0.35;
   }
 }
+#edit:focus {
+  outline: none;
+}
+#e-go,
+#e-more {
+  animation: offer 0.45s var(--out) both;
+}
+@keyframes offer {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
 #e-go {
   position: absolute;
 }
 #e-more {
   position: absolute;
   width: min(440px, calc(100vw - 40px));
-  animation: up 0.6s 0.35s var(--out) both;
 }
 #e-x {
   position: absolute;
