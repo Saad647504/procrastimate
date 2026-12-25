@@ -479,7 +479,7 @@ header .r {
 }
 #snd [aria-pressed='true'] {
   color: #fff;
-  box-shadow: inset 0 -3px #fff;
+  background: linear-gradient(#fff, #fff) 0 100% / 100% 3px no-repeat; /* an inner shadow shows a second line in Firefox */
 }
 #session .f {
   color: #d5d0ce;
