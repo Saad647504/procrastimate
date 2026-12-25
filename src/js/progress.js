@@ -101,22 +101,15 @@ function showGoals(d, now) {
       check.setAttribute('aria-pressed', g.ok);
       check.onclick = () => toggleGoal(g.id);
       remove.setAttribute('aria-label', 'Remove goal: ' + g.t);
-      remove.onclick = () => store.change((x) => (x.goals = x.goals.filter((o) => o.id !== g.id)));
+      remove.onclick = () => store.act({ type: 'goalRemove', id: g.id });
       li.append(check, el('span', g.t), remove);
       return li;
     }),
   );
 }
 function toggleGoal(id) {
-  let ok;
-  store.change((d) => {
-    const g = d.goals.find((o) => o.id === id);
-    if (!g) return;
-    ok = g.ok = !g.ok;
-    if (ok) g.week = weekKey(new Date()); // an older goal finished today belongs to this week
-    d.goalsDone = Math.max(0, d.goalsDone + (ok ? 1 : -1));
-    d.grit = Math.max(0, d.grit + (ok ? 50 : -50));
-  });
+  const ok = !store.data().goals.find((g) => g.id === id)?.ok;
+  store.act({ type: 'goalSet', id, ok, week: weekKey(new Date()) });
   if (ok) {
     sound.play('goal');
     view.flash();
@@ -134,7 +127,7 @@ function showSaved(d) {
     const remove = el('button', 'Remove', 'rm');
     remove.setAttribute('aria-label', 'Remove quote by ' + s.by);
     text.append(el('small', s.by));
-    remove.onclick = () => store.change((x) => (x.saved = x.saved.filter((o) => o.q !== s.q)));
+    remove.onclick = () => store.act({ type: 'quoteRemove', q: s.q });
     li.append(text, remove);
     return li;
   });
@@ -150,9 +143,8 @@ export function setupProgress() {
     if (!text) return $('#g-i').focus();
     $('#g-i').value = '';
     sound.play('save');
-    store.change((d) =>
-      d.goals.push({ id: `g${Date.now()}`, t: text, ok: false, week: weekKey(new Date()) }),
-    );
+    const id = `g${Date.now()}${Math.random().toString(36).slice(2, 5)}`;
+    store.act({ type: 'goalAdd', goal: { id, t: text, ok: false, week: weekKey(new Date()) } });
   };
   $('#unsample').onclick = () => {
     sound.play('tap');

@@ -1,6 +1,6 @@
 // The login screen and the settings panel.
 import * as account from './account.js';
-import { $, ask, go, toast, view } from './page.js';
+import { $, $$, ask, go, toast } from './page.js';
 import { welcome } from './scenes.js';
 import { sound } from './sound.js';
 import { dayKey } from './stats.js';
@@ -31,21 +31,38 @@ async function submit(e) {
   sound.play('tap');
   $('#a-b').disabled = true;
   try {
-    const person = await (creating
-      ? account.signUp(name, email, password)
-      : account.signIn(email, password));
-    enter(person);
-    creating ? welcome() : go('focus');
+    const person = await (creating ? account.signUp(name, email, password) : account.signIn(email, password));
+    await enter(person, creating);
     $('#i-pass').value = '';
+    creating ? welcome() : go('focus');
   } catch (problem) {
     $('#a-e').textContent = account.errorText(problem);
     sound.play('no');
   }
   $('#a-b').disabled = false;
 }
-export function enter(person) {
-  store.setPerson(person);
-  view.done = false;
+// What someone did as a guest goes into a new account. For an account that already exists they decide,
+// because it could be somebody else's.
+async function enter(person, isNew) {
+  let work = store.guestWork();
+  if (work && !isNew) {
+    const add = await ask({
+      title: 'Bring your guest progress?',
+      text: 'You did something here before signing in. Add it to this account, or leave it out.',
+      yes: 'Add it',
+      no: 'Leave it out',
+    });
+    if (!add) work = null;
+  }
+  store.signedIn(person, work);
+  if (!(await store.sync()))
+    toast('I can’t load your progress right now. It comes back as soon as I can connect.', 6000);
+}
+// A message for the login screen, kept over the reload.
+export function loginRanOut() {
+  store.loginRanOut();
+  sessionStorage.setItem('pm:note', 'You’ve been signed out. Sign in again, nothing is lost.');
+  location.reload();
 }
 
 /* ---------- settings */
@@ -66,7 +83,10 @@ function openSettings() {
   sound.play('tap');
   const email = store.person()?.email;
   const s = store.settings();
-  $('#s-w').textContent = email || 'You’re looking around without an account.';
+  const late = store.waiting().length
+    ? ' Your latest progress is saved here and goes to your account when you’re online.'
+    : '';
+  $('#s-w').textContent = email ? email + (late && '.' + late) : 'You’re looking around without an account.';
   $('#o-snd').checked = s.sound;
   $('#o-not').checked = s.notify && 'Notification' in window && Notification.permission === 'granted';
   $('#o-pw').hidden = !email;
@@ -94,7 +114,15 @@ async function changePassword() {
     check: async () => {
       const password = $('#np').value;
       if (password.length < 6) return 'Use at least 6 characters.';
-      return account.changePassword(password).then(() => '', account.errorText);
+      try {
+        await account.changePassword(password, $('#cp').value);
+        return '';
+      } catch (problem) {
+        if (problem?.code !== 'auth/requires-recent-login') return account.errorText(problem);
+        $('#d-cp').hidden = false;
+        $('#cp').focus();
+        return 'It’s been a while. Type your current password too.';
+      }
     },
   });
   if (yes) toast('Password changed.');
@@ -115,25 +143,37 @@ async function reset() {
 
 async function leave() {
   $('#sd').close();
-  if (store.person()?.uid) {
-    const yes = await ask({
-      title: 'Sign out?',
-      text: view.session ? 'The session you have open will stop.' : 'Your progress is saved.',
-      yes: 'Sign out',
-      no: 'Stay',
-      check: () => account.signOut().then(() => '', account.errorText),
-    });
-    if (!yes) return;
-    sound.loop('');
-    store.setSetting('background', '');
-    store.setPerson(null);
-    store.setSession(null);
-    $('#i-mail').value = '';
+  if (!store.uid()) {
+    creating = false;
+    showForm();
+    $('#i-pass').value = '';
+    return go('door');
   }
-  creating = false;
-  showForm();
-  $('#i-pass').value = '';
-  go('door');
+  let saved;
+  const yes = await ask({
+    title: 'Sign out?',
+    text: store.session() ? 'The session you have open will stop.' : 'Your progress stays in your account.',
+    yes: 'Sign out',
+    no: 'Stay',
+    check: async () => {
+      saved = await store.sync();
+    },
+  });
+  if (!yes) return;
+  if (!saved) {
+    const anyway = await ask({
+      title: 'Not saved yet',
+      text: 'Your latest progress isn’t in your account yet, because I can’t connect. If you sign out now, it’s gone.',
+      yes: 'Sign out anyway',
+      no: 'Stay signed in',
+    });
+    if (!anyway) return;
+  }
+  await account.signOut();
+  store.forgetPerson();
+  // a fresh page, so nothing they typed or read is left on any screen
+  $$('input').forEach((i) => (i.value = ''));
+  location.reload();
 }
 
 export function setupSettings() {
@@ -143,9 +183,12 @@ export function setupSettings() {
     showForm();
   };
   $('#look').onclick = () => {
-    enter({ guest: true });
+    store.lookAround();
     welcome();
   };
+  const note = sessionStorage.getItem('pm:note');
+  sessionStorage.removeItem('pm:note');
+  if (note) $('#a-e').textContent = note;
   sound.on = store.settings().sound;
   $('#set').onclick = openSettings;
   $('#s-x').onclick = () => $('#sd').close();

@@ -62,8 +62,10 @@ export function ask({ title, text = '', yes, no = 'Cancel', time, password, chec
   $('#d-n').hidden = !no;
   $('#d-time').hidden = !time;
   $('#d-pw').hidden = !password;
+  $('#d-cp').hidden = true;
   $('#d-e').textContent = '';
   $('#np').value = '';
+  $('#cp').value = '';
   return new Promise((answer) => {
     let said = false;
     let busy = false;

@@ -260,10 +260,7 @@ export function setupMotivation() {
   $('#q-s').onclick = () => {
     const q = who.lines[line];
     if (store.data().saved.some((s) => s.q === q)) return toast('Already in your saved quotes.');
-    store.change((d) => {
-      d.saved.unshift({ q, by: who.name });
-      d.grit += 3;
-    });
+    store.act({ type: 'quoteAdd', q, by: who.name });
     sound.play('save');
     toast('Saved. Find it in Stats.');
   };

@@ -7,7 +7,7 @@ import { closeEdit, openMotivation, setupMotivation } from './motivation.js';
 import { $, $$, go, replay, still, view } from './page.js';
 import { progress, setupProgress } from './progress.js';
 import { opening, pose, setupScenes } from './scenes.js';
-import { enter, setupSettings } from './settings.js';
+import { loginRanOut, setupSettings } from './settings.js';
 import { sound } from './sound.js';
 import * as store from './store.js';
 import { isOver } from './timer.js';
@@ -41,7 +41,7 @@ async function firstScreen() {
   if (!store.person() && store.usedOldVersion()) {
     // they used the old version: ask Firebase if they are still signed in
     const person = await current().catch(() => null);
-    if (person) enter(person);
+    if (person) store.signedIn({ ...person, old: true }, null);
   }
   if (!store.person()) return 'door';
   const s = store.session();
@@ -65,4 +65,18 @@ $$('nav button').forEach((b) => {
 const mind = brain($('#gl'), pose, still);
 view.flash = mind.flash;
 const first = firstScreen();
-opening(mind.ready, async () => go(await first));
+opening(mind.ready, async () => {
+  go(await first);
+  store.keepInSync();
+});
+
+// Someone signed in or out in another tab: start again, so nobody sees the other person's screens.
+addEventListener('storage', (e) => {
+  if (e.key !== null && e.key !== 'pm:person') return;
+  const uid = (text) => JSON.parse(text || 'null')?.uid;
+  if (e.key === null || uid(e.oldValue) !== uid(e.newValue)) location.reload();
+});
+store.onLoginRanOut(loginRanOut);
+
+// Keeps a copy of the app for when there is no internet, see sw.js.
+navigator.serviceWorker?.register('sw.js').catch(() => {});

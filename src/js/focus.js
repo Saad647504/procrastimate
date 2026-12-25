@@ -25,7 +25,7 @@ function tick() {
     if (s) $('#mini').replaceChildren(time, el('span', s.end ? '  Back to it' : '  Paused'));
   }
   document.title = s?.end ? `${time} ${s.task}` : 'ProcrastiMate';
-  if (!s?.end) return;
+  if (!s?.end || !store.person()) return; // nobody is signed in: it waits for them
   if (timer.isOver(s, Date.now())) return finish();
   // a heartbeat for the last ten seconds
   if (timer.secondsLeft(s, Date.now()) <= 10 && since(view.thud) > 0.94) {
