@@ -2,7 +2,7 @@
 // Page, styles and code: from the internet first, the copy is the backup, so nobody stays on an old version.
 // Fonts, brain and sounds: from the copy first, because they never change. If one does, raise MEDIA.
 const APP = 'pm-app-1';
-const MEDIA = 'pm-media-1';
+const MEDIA = 'pm-media-2';
 
 const APP_FILES = [
   './',

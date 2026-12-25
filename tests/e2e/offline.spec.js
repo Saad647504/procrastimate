@@ -165,7 +165,7 @@ test('someone who used the first version gets the new one, and updates after tha
   p = await page();
   await expect(p).toHaveTitle('ProcrastiMate');
   await at(p, 'door');
-  await expect.poll(() => p.evaluate(() => caches.keys())).toEqual(['pm-app-1', 'pm-media-1']);
+  await expect.poll(() => p.evaluate(() => caches.keys())).toEqual(['pm-app-1', 'pm-media-2']);
   const next = readFileSync(`${h.SRC}/index.html`, 'utf8').replace('<head>', '<head><meta name="next-version">');
   site.extra = { '/index.html': next };
   await p.reload();
@@ -178,4 +178,21 @@ test('someone who used the first version gets the new one, and updates after tha
   await expect(p.locator('meta[name=next-version]')).toHaveCount(1);
   await p.click('#look');
   await at(p, 'tour');
+});
+
+test('someone who has the old background sounds gets the new ones', async ({ device }) => {
+  const worker = readFileSync(`${h.SRC}/sw.js`, 'utf8').replace(/'pm-media-\d+'/, "'pm-media-0'");
+  const site = await startSite({ '/sw.js': worker, '/assets/rain.mp3': 'old rain' });
+  const { page } = await device({ address: site.url, serviceWorkers: 'allow', offlineOk: true });
+  const p = await page();
+  await ready(p);
+  const rain = () => p.evaluate(async () => (await (await fetch('assets/rain.mp3')).arrayBuffer()).byteLength);
+  const kept = () => p.evaluate(async () => !!(await caches.match('assets/rain.mp3')));
+  expect(await rain()).toBe('old rain'.length);
+  await expect.poll(kept).toBe(true);
+  site.extra = {}; // the new version goes online
+  await p.reload();
+  await expect.poll(() => p.evaluate(() => caches.keys())).not.toContain('pm-media-0');
+  expect(await rain()).toBe(readFileSync(`${h.SRC}/assets/rain.mp3`).length);
+  await site.close();
 });
